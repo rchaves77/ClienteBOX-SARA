@@ -1,0 +1,1656 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="dark scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>ClienteBox — Engenharia de SEO Local & Aceleração no Google Maps</title>
+  <meta name="description" content="Auditamos, reestruturamos e otimizamos o perfil de negócios da sua empresa no Google para converter buscas imediatas em rotas GPS no Waze/Maps e chamadas no WhatsApp." />
+  <meta name="author" content="Rômulo Chaves da Silva" />
+  <meta name="theme-color" content="#050507" />
+
+  <!-- Google Fonts: Inter & Plus Jakarta Sans (Apple-like Display Typography) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            apple: {
+              bg: '#050507',
+              card: 'rgba(18, 19, 26, 0.72)',
+              border: 'rgba(255, 255, 255, 0.09)',
+              emerald: '#10b981',
+              crimson: '#ef4444',
+              cyan: '#06b6d4',
+              blue: '#3b82f6'
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- GSAP & ScrollTrigger -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    :root {
+      --font-scale: 1;
+      --bg-primary: #050507;
+      --text-primary: #f5f5f7;
+    }
+    html {
+      font-size: calc(16px * var(--font-scale));
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      overflow-x: hidden;
+    }
+    html.light {
+      --bg-primary: #f5f5f7;
+      --text-primary: #1d1d1f;
+    }
+    html.light body {
+      background-color: #f5f5f7;
+      color: #1d1d1f;
+    }
+    html.light .glass-panel {
+      background: rgba(255, 255, 255, 0.82);
+      border-color: rgba(0, 0, 0, 0.08);
+      color: #1d1d1f;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.06);
+    }
+    html.light .text-zinc-400 { color: #52525b !important; }
+    html.light .text-zinc-300 { color: #3f3f46 !important; }
+
+    /* Apple Glassmorphism & Spatial UI */
+    .glass-panel {
+      background: rgba(16, 18, 24, 0.68);
+      backdrop-filter: blur(24px) saturate(180%);
+      -webkit-backdrop-filter: blur(24px) saturate(180%);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.7), inset 0 1px 0 0 rgba(255, 255, 255, 0.12);
+    }
+    .glass-nav {
+      background: rgba(5, 5, 7, 0.75);
+      backdrop-filter: blur(20px) saturate(180%);
+      -webkit-backdrop-filter: blur(20px) saturate(180%);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    html.light .glass-nav {
+      background: rgba(245, 245, 247, 0.85);
+      border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+    }
+
+    /* Text Gradients */
+    .apple-gradient-text {
+      background: linear-gradient(180deg, #FFFFFF 0%, rgba(255, 255, 255, 0.65) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    html.light .apple-gradient-text {
+      background: linear-gradient(180deg, #1d1d1f 0%, #434347 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .emerald-gradient-text {
+      background: linear-gradient(135deg, #34d399 0%, #10b981 50%, #059669 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    /* Custom Range Sliders (Apple Style) */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 8px;
+      background: rgba(255, 255, 255, 0.12);
+      border-radius: 999px;
+      outline: none;
+    }
+    html.light input[type="range"] {
+      background: rgba(0, 0, 0, 0.12);
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: #10b981;
+      border: 3px solid #ffffff;
+      cursor: pointer;
+      box-shadow: 0 4px 15px rgba(16, 185, 129, 0.5);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+      box-shadow: 0 6px 20px rgba(16, 185, 129, 0.75);
+    }
+
+    /* Ambient Glows */
+    .ambient-glow {
+      position: absolute;
+      border-radius: 9999px;
+      filter: blur(110px);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 8px; }
+    ::-webkit-scrollbar-track { background: #050507; }
+    ::-webkit-scrollbar-thumb { background: #27272a; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #10b981; }
+  </style>
+</head>
+
+<body class="antialiased selection:bg-emerald-500 selection:text-black">
+
+  <!-- =====================================================================
+       BARRA DE NAVEGAÇÃO ESPACIAL (APPLE GLASSMORPHISM + ACESSIBILIDADE)
+  ====================================================================== -->
+  <header class="fixed top-0 left-0 right-0 z-50 glass-nav transition-all duration-300">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
+      
+      <!-- Preservação do Logo Oficial com Fallback Inteligente -->
+      <a href="#inicio" class="flex items-center gap-3 group focus:outline-none">
+        <div class="relative w-11 h-11 rounded-xl bg-gradient-to-br from-emerald-500/20 to-cyan-500/10 border border-white/10 flex items-center justify-center overflow-hidden shadow-lg">
+          <img 
+            src="/logo.png" 
+            alt="ClienteBox Logo Oficial" 
+            class="w-full h-full object-contain p-1.5 transition-transform duration-300 group-hover:scale-105"
+            onerror="this.style.display='none'; document.getElementById('logo-fallback-svg').classList.remove('hidden');"
+          />
+          <!-- Fallback SVG Inteligente caso /logo.png não esteja na pasta local -->
+          <div id="logo-fallback-svg" class="hidden flex items-center justify-center w-full h-full bg-gradient-to-br from-emerald-500 to-teal-700 text-black font-extrabold text-lg tracking-tighter">
+            CB
+          </div>
+        </div>
+        <div class="flex flex-col">
+          <span class="font-display font-bold text-lg tracking-tight leading-none flex items-center gap-1.5">
+            ClienteBox
+            <span class="inline-block w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          </span>
+          <span class="text-[11px] text-zinc-400 font-medium tracking-wider uppercase mt-0.5">
+            Gestão & Inteligência Local
+          </span>
+        </div>
+      </a>
+
+      <!-- Links Centrais (Desktop) -->
+      <nav class="hidden lg:flex items-center gap-8 text-sm font-medium text-zinc-300">
+        <a href="#inicio" class="hover:text-emerald-400 transition-colors">Início</a>
+        <a href="#scrolly-engine" class="hover:text-emerald-400 transition-colors">Motor 3D</a>
+        <a href="#diagnostico" class="hover:text-emerald-400 transition-colors">Diagnóstico de Perdas</a>
+        <a href="#metodo" class="hover:text-emerald-400 transition-colors">Serviços & Método</a>
+        <button onclick="openBriefingModal()" class="hover:text-emerald-400 transition-colors">Cadastro / Briefing</button>
+      </nav>
+
+      <!-- Controles de Acessibilidade, Tema & Área Restrita -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <!-- Acessibilidade Fonte -->
+        <div class="hidden sm:flex items-center bg-white/5 border border-white/10 rounded-lg p-1 text-xs font-mono">
+          <button onclick="adjustFontSize(-0.06)" class="px-2 py-1 hover:bg-white/10 rounded transition" title="Diminuir Fonte">A-</button>
+          <button onclick="resetFontSize()" id="font-pct-label" class="px-2 py-1 text-zinc-400 hover:text-white transition" title="Tamanho Padrão">100%</button>
+          <button onclick="adjustFontSize(0.06)" class="px-2 py-1 hover:bg-white/10 rounded transition" title="Aumentar Fonte">A+</button>
+        </div>
+
+        <!-- Alternador Tema Claro / Escuro -->
+        <button onclick="toggleTheme()" id="theme-toggle-btn" class="p-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-zinc-300 transition flex items-center gap-1.5 text-xs font-medium" title="Alternar Tema Claro/Escuro">
+          <i data-lucide="sun" class="w-4 h-4 text-amber-400 hidden" id="icon-sun"></i>
+          <i data-lucide="moon" class="w-4 h-4 text-emerald-400" id="icon-moon"></i>
+          <span class="hidden xl:inline" id="theme-label">Tema Claro</span>
+        </button>
+
+        <!-- Botão Área Restrita / Login -->
+        <button onclick="openAdminModal()" class="px-3.5 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 text-xs sm:text-sm font-semibold flex items-center gap-2 transition shadow-sm">
+          <i data-lucide="lock" class="w-3.5 h-3.5 text-emerald-400"></i>
+          <span>Área Restrita</span>
+        </button>
+
+        <!-- Botão Mobile Menu -->
+        <button onclick="toggleMobileMenu()" class="lg:hidden p-2.5 rounded-xl bg-white/5 border border-white/10 text-zinc-200">
+          <i data-lucide="menu" class="w-5 h-5"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Menu Mobile -->
+    <div id="mobile-menu" class="hidden lg:hidden glass-panel border-t border-white/10 px-6 py-5 space-y-4">
+      <div class="flex flex-col space-y-3 text-sm font-medium">
+        <a href="#inicio" onclick="toggleMobileMenu()" class="py-1.5 hover:text-emerald-400">Início</a>
+        <a href="#scrolly-engine" onclick="toggleMobileMenu()" class="py-1.5 hover:text-emerald-400">Simulação 3D de Rotas</a>
+        <a href="#diagnostico" onclick="toggleMobileMenu()" class="py-1.5 hover:text-emerald-400">Auto-Diagnóstico de Perdas</a>
+        <a href="#metodo" onclick="toggleMobileMenu()" class="py-1.5 hover:text-emerald-400">Os 4 Pilares & Oferta</a>
+        <button onclick="toggleMobileMenu(); openBriefingModal();" class="text-left py-1.5 text-emerald-400 font-semibold">📋 Preencher Briefing Oficial (10 Campos)</button>
+      </div>
+      <div class="pt-3 border-t border-white/10 flex items-center justify-between">
+        <span class="text-xs text-zinc-400">Acessibilidade:</span>
+        <div class="flex items-center gap-2 font-mono text-xs">
+          <button onclick="adjustFontSize(-0.06)" class="px-2.5 py-1 bg-white/10 rounded">A-</button>
+          <button onclick="resetFontSize()" class="px-2.5 py-1 bg-white/10 rounded">100%</button>
+          <button onclick="adjustFontSize(0.06)" class="px-2.5 py-1 bg-white/10 rounded">A+</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- =====================================================================
+       DOBRA 1: HERO IMERSIVO ESTILO APPLE PRO
+  ====================================================================== -->
+  <section id="inicio" class="relative pt-32 pb-16 md:pt-40 md:pb-24 overflow-hidden">
+    <div class="ambient-glow w-[500px] h-[500px] bg-emerald-500/15 -top-32 left-1/2 -translate-x-1/2"></div>
+    <div class="ambient-glow w-[400px] h-[400px] bg-cyan-500/10 top-40 right-10"></div>
+
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center">
+      <!-- Badge Superior -->
+      <div class="inline-flex items-center gap-2.5 px-4 py-2 rounded-full bg-white/[0.04] border border-white/10 backdrop-blur-md mb-8 shadow-inner">
+        <span class="flex h-2 w-2 relative">
+          <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+          <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+        </span>
+        <span class="text-xs sm:text-sm font-semibold tracking-wide uppercase text-emerald-400">
+          Acelerador de Presença Local & Google Business Profile
+        </span>
+      </div>
+
+      <!-- Headline Colossal Apple-Grade -->
+      <p class="text-xs sm:text-sm font-mono uppercase tracking-[0.25em] text-zinc-400 mb-4">
+        DESTRAVAMENTO DE ROTAS & LIGAÇÕES NO GOOGLE MAPS
+      </p>
+      <h1 class="font-display font-extrabold text-4xl sm:text-6xl lg:text-7xl tracking-tight leading-[1.06] max-w-5xl mx-auto mb-6 apple-gradient-text">
+        Enquanto o seu pino está invisível, o seu concorrente recebe a rota.
+      </h1>
+      <p class="text-base sm:text-xl text-zinc-400 max-w-3xl mx-auto font-normal leading-relaxed mb-10">
+        Auditamos, reestruturamos e otimizamos o perfil de negócios da sua empresa no Google para converter buscas imediatas de clientes locais em <strong class="text-white font-semibold">rotas GPS no Waze/Maps</strong> e <strong class="text-emerald-400 font-semibold">chamadas rastreadas no WhatsApp</strong>.
+      </p>
+
+      <!-- CTAs Principais -->
+      <div class="flex flex-col sm:flex-row items-center justify-center gap-4 mb-12">
+        <button onclick="openBriefingModal()" class="w-full sm:w-auto px-8 py-4 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-black font-bold text-base shadow-[0_0_40px_rgba(16,185,129,0.4)] hover:shadow-[0_0_60px_rgba(16,185,129,0.65)] transition-all duration-300 flex items-center justify-center gap-3 transform hover:-translate-y-0.5">
+          <span>📋 Preencher Briefing do Meu Negócio</span>
+          <i data-lucide="arrow-up-right" class="w-5 h-5"></i>
+        </button>
+        <a href="#diagnostico" class="w-full sm:w-auto px-8 py-4 rounded-2xl glass-panel hover:bg-white/10 font-semibold text-base transition-all duration-300 flex items-center justify-center gap-2.5">
+          <i data-lucide="calculator" class="w-5 h-5 text-emerald-400"></i>
+          <span>Auto-Diagnóstico de Perdas</span>
+        </a>
+      </div>
+
+      <!-- 4 Selos Rápidos de Autoridade -->
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-3 max-w-4xl mx-auto mb-12">
+        <div class="glass-panel rounded-xl px-4 py-3 flex items-center justify-center gap-2 text-xs sm:text-sm font-medium text-zinc-300">
+          <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400 shrink-0"></i>
+          <span>Sem Mensalidade Obrigatória</span>
+        </div>
+        <div class="glass-panel rounded-xl px-4 py-3 flex items-center justify-center gap-2 text-xs sm:text-sm font-medium text-zinc-300">
+          <i data-lucide="file-check-2" class="w-4 h-4 text-emerald-400 shrink-0"></i>
+          <span>Relatório PDF A4 Executivo</span>
+        </div>
+        <div class="glass-panel rounded-xl px-4 py-3 flex items-center justify-center gap-2 text-xs sm:text-sm font-medium text-zinc-300">
+          <i data-lucide="git-branch" class="w-4 h-4 text-emerald-400 shrink-0"></i>
+          <span>Rastreamento UTM WhatsApp</span>
+        </div>
+        <div class="glass-panel rounded-xl px-4 py-3 flex items-center justify-center gap-2 text-xs sm:text-sm font-medium text-zinc-300">
+          <i data-lucide="shield-check" class="w-4 h-4 text-emerald-400 shrink-0"></i>
+          <span>Blindagem contra Concorrentes</span>
+        </div>
+      </div>
+
+      <!-- Indicador de Scroll para o Motor 3D -->
+      <div class="inline-flex flex-col items-center gap-2 text-zinc-400 text-xs font-mono uppercase tracking-widest">
+        <span>Role para acionar a telemetria 3D (180 Frames)</span>
+        <i data-lucide="chevrons-down" class="w-5 h-5 text-emerald-400 animate-bounce"></i>
+      </div>
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       1. MOTOR FRAME A FRAME NO SCROLL (GSAP ScrollTrigger + HTML5 Canvas)
+       Pin: true | Scrub: 0.4 | 180 Frames (001 a 180)
+  ====================================================================== -->
+  <section id="scrolly-engine" class="relative w-full h-screen overflow-hidden bg-[#050507] select-none border-y border-white/10">
+    
+    <!-- Canvas 3D Fullscreen -->
+    <canvas id="map-canvas" class="absolute inset-0 w-full h-full block z-0"></canvas>
+
+    <!-- Vinheta Espacial Apple -->
+    <div class="absolute inset-0 pointer-events-none z-10 bg-[radial-gradient(circle_at_center,transparent_25%,rgba(5,5,7,0.88)_100%)]"></div>
+
+    <!-- HUD Superior: Telemetria de Frames e Contador em Tempo Real -->
+    <div class="absolute top-24 left-4 right-4 sm:left-8 sm:right-8 z-20 flex flex-wrap items-center justify-between gap-4 pointer-events-none">
+      
+      <!-- Badge Frame Engine -->
+      <div class="glass-panel px-4 py-2.5 rounded-2xl flex items-center gap-3 border border-white/10">
+        <div class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse" id="hud-status-dot"></div>
+        <div class="font-mono text-xs sm:text-sm">
+          <span class="text-zinc-400">ENGINE:</span>
+          <span class="text-white font-bold ml-1" id="hud-frame-counter">FRAME 001 / 180</span>
+        </div>
+        <span id="hud-stage-badge" class="hidden sm:inline-block px-2.5 py-0.5 rounded-md text-[11px] font-mono uppercase bg-red-500/20 text-red-400 border border-red-500/30">
+          Estágio 1: Invisibilidade
+        </span>
+      </div>
+
+      <!-- Contador de Perdas em Tempo Real no Raio Local -->
+      <div class="glass-panel px-4 py-2.5 rounded-2xl border border-red-500/30 flex items-center gap-3 transition-all duration-300" id="hud-loss-box">
+        <div class="flex flex-col text-right">
+          <span class="text-[10px] sm:text-xs font-mono uppercase tracking-wider text-zinc-400" id="hud-loss-label">
+            ESTIMATIVA DE PERDAS EM TEMPO REAL NO RAIO LOCAL:
+          </span>
+          <span class="text-xs sm:text-sm font-semibold text-zinc-200" id="hud-loss-sub">
+            Clientes que preferiram o concorrente agora:
+          </span>
+        </div>
+        <div id="hud-loss-value" class="font-mono font-extrabold text-2xl sm:text-3xl text-red-500 bg-red-500/10 px-3 py-1 rounded-xl border border-red-500/20">
+          +14
+        </div>
+      </div>
+    </div>
+
+    <!-- OVERLAY ESTÁGIO 1 (Frames 001 a 060): Pino Invisível & Desvio de Clientes -->
+    <div id="stage-1-overlay" class="absolute inset-x-4 bottom-12 sm:bottom-16 z-20 max-w-2xl mx-auto pointer-events-none transition-opacity duration-300">
+      <div class="glass-panel p-6 sm:p-8 rounded-3xl border border-red-500/30">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-red-500/15 text-red-400 font-mono text-xs uppercase mb-3">
+          <i data-lucide="alert-triangle" class="w-3.5 h-3.5"></i>
+          <span>Frames 001–060 • Evasão de Demanda Local</span>
+        </div>
+        <h2 class="font-display font-bold text-2xl sm:text-3xl text-white mb-2">
+          O cliente não avisa que não te encontrou. Ele clica em "Rotas" no concorrente.
+        </h2>
+        <p class="text-sm sm:text-base text-zinc-300 leading-relaxed">
+          Observe as partículas vermelhas no mapa: são buscas reais por serviços no seu bairro sendo desviadas em tempo real para perfis concorrentes porque o pino da sua empresa está sem autoridade algorítmica.
+        </p>
+      </div>
+    </div>
+
+    <!-- OVERLAY ESTÁGIO 2 (Frames 061 a 122): Onda EXIF GPS & Os 3 Gargalos Ocultos -->
+    <div id="stage-2-overlay" class="absolute inset-x-4 bottom-10 sm:bottom-14 z-20 max-w-6xl mx-auto pointer-events-none opacity-0 translate-y-6 transition-all duration-300">
+      <div class="text-center mb-4">
+        <span class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-cyan-500/20 border border-cyan-400/40 text-cyan-300 font-mono text-xs uppercase shadow-lg">
+          <i data-lucide="radio" class="w-3.5 h-3.5 animate-spin"></i>
+          Frames 061–122 • Disparo de Onda EXIF GPS & Diagnóstico dos 3 Gargalos Ocultos
+        </span>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-4">
+        <!-- Gargalo 1 -->
+        <div class="glass-panel p-5 rounded-2xl border border-cyan-500/30">
+          <div class="flex items-center justify-between mb-2">
+            <span class="font-mono text-xs font-bold text-cyan-400">GARGALO 01</span>
+            <i data-lucide="cpu" class="w-4 h-4 text-cyan-400"></i>
+          </div>
+          <h3 class="font-display font-bold text-base sm:text-lg text-white mb-1">1. Inércia Algorítmica</h3>
+          <p class="text-xs sm:text-sm text-zinc-300 leading-relaxed">
+            Sem dados georreferenciados constantes e atualizações técnicas EXIF, o Google suspende o envio de novas solicitações de rota para o seu perfil.
+          </p>
+        </div>
+        <!-- Gargalo 2 -->
+        <div class="glass-panel p-5 rounded-2xl border border-cyan-500/30">
+          <div class="flex items-center justify-between mb-2">
+            <span class="font-mono text-xs font-bold text-cyan-400">GARGALO 02</span>
+            <i data-lucide="navigation-off" class="w-4 h-4 text-cyan-400"></i>
+          </div>
+          <h3 class="font-display font-bold text-base sm:text-lg text-white mb-1">2. Desvio de Rotas no Bairro</h3>
+          <p class="text-xs sm:text-sm text-zinc-300 leading-relaxed">
+            Concorrentes com categorias primárias e secundárias otimizadas capturam o tráfego de clientes com intenção imediata de visita ao local.
+          </p>
+        </div>
+        <!-- Gargalo 3 -->
+        <div class="glass-panel p-5 rounded-2xl border border-cyan-500/30">
+          <div class="flex items-center justify-between mb-2">
+            <span class="font-mono text-xs font-bold text-cyan-400">GARGALO 03</span>
+            <i data-lucide="message-square-warning" class="w-4 h-4 text-cyan-400"></i>
+          </div>
+          <h3 class="font-display font-bold text-base sm:text-lg text-white mb-1">3. WhatsApp Sem Rastreio</h3>
+          <p class="text-xs sm:text-sm text-zinc-300 leading-relaxed">
+            Links quebrados ou sem parametrização UTM fazem o cliente desistir da mensagem antes mesmo de a recepção responder.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- OVERLAY ESTÁGIO 3 (Frames 123 a 180): Top #1 Google Maps & Rotas Verde-Esmeralda -->
+    <div id="stage-3-overlay" class="absolute inset-x-4 bottom-12 sm:bottom-16 z-20 max-w-2xl mx-auto pointer-events-none opacity-0 translate-y-6 transition-all duration-300">
+      <div class="glass-panel p-6 sm:p-8 rounded-3xl border border-emerald-500/40 shadow-[0_0_50px_rgba(16,185,129,0.25)]">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 font-mono text-xs uppercase mb-3">
+          <i data-lucide="crown" class="w-3.5 h-3.5"></i>
+          <span>Frames 123–180 • Dominância Territorial Top #1</span>
+        </div>
+        <h2 class="font-display font-bold text-2xl sm:text-3xl text-white mb-2">
+          Protocolo ClienteBox Ativado: Todas as rotas convergem para você.
+        </h2>
+        <p class="text-sm sm:text-base text-zinc-300 leading-relaxed mb-4">
+          O pino da sua empresa assume o <strong class="text-emerald-400">Top #1 do Google Maps</strong> no raio local, blindando seu endereço e convertendo as partículas em rotas Waze/Maps e chamadas diretas no WhatsApp.
+        </p>
+        <div class="pointer-events-auto flex flex-wrap gap-3">
+          <button onclick="openBriefingModal()" class="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-black font-bold text-xs sm:text-sm transition flex items-center gap-2">
+            <span>Destravar Meu Perfil Agora</span>
+            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Barra de Progresso Inferior dos 180 Frames -->
+    <div class="absolute bottom-0 left-0 right-0 h-1.5 bg-white/10 z-30">
+      <div id="scrolly-progress-bar" class="h-full bg-gradient-to-r from-red-500 via-cyan-400 to-emerald-400 w-0"></div>
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       3. CALCULADORA INTERATIVA DE AUTO-DIAGNÓSTICO DE PERDAS (#diagnostico)
+  ====================================================================== -->
+  <section id="diagnostico" class="relative py-24 sm:py-32 overflow-hidden">
+    <div class="ambient-glow w-[450px] h-[450px] bg-emerald-500/10 top-1/3 left-0"></div>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+      <!-- Cabeçalho da Seção -->
+      <div class="text-center max-w-3xl mx-auto mb-16">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-emerald-400 text-xs font-mono uppercase tracking-wider mb-4">
+          <i data-lucide="activity" class="w-4 h-4"></i>
+          <span>Ferramenta de Auto-Diagnóstico Gratuito</span>
+        </div>
+        <h2 class="font-display font-extrabold text-3xl sm:text-5xl tracking-tight mb-4 apple-gradient-text">
+          Descubra Quantos Clientes Sua Empresa Está Perdendo no Google Maps
+        </h2>
+        <p class="text-zinc-400 text-base sm:text-lg">
+          Insira os dados do seu negócio e deslize os controles abaixo para calcular em tempo real o faturamento desviado para concorrentes do seu bairro.
+        </p>
+      </div>
+
+      <!-- Grid Calculadora Interativa -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
+        
+        <!-- Coluna Esquerda: Controles & Nichos Originais -->
+        <div class="lg:col-span-7 glass-panel rounded-3xl p-6 sm:p-10 flex flex-col justify-between">
+          <div class="space-y-6">
+            
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+              <!-- Nome da Empresa -->
+              <div>
+                <label class="block text-xs font-mono uppercase tracking-wider text-zinc-400 mb-2">
+                  Nome da Sua Empresa / Marca *
+                </label>
+                <input 
+                  type="text" 
+                  id="calc-company" 
+                  placeholder="Ex: Clínica Odonto Prime" 
+                  oninput="updateLossCalculator()"
+                  class="w-full px-4 py-3.5 rounded-xl bg-white/[0.04] border border-white/10 focus:border-emerald-500 focus:outline-none text-sm font-medium transition"
+                />
+              </div>
+
+              <!-- Cidade / Estado -->
+              <div>
+                <label class="block text-xs font-mono uppercase tracking-wider text-zinc-400 mb-2">
+                  Cidade / Estado (Brasil)
+                </label>
+                <input 
+                  type="text" 
+                  id="calc-city" 
+                  placeholder="Ex: Rio Branco - AC" 
+                  value="Rio Branco - AC"
+                  oninput="updateLossCalculator()"
+                  class="w-full px-4 py-3.5 rounded-xl bg-white/[0.04] border border-white/10 focus:border-emerald-500 focus:outline-none text-sm font-medium transition"
+                />
+              </div>
+            </div>
+
+            <!-- Lista Completa de Nichos Liberais e Comerciais Originais -->
+            <div>
+              <label class="block text-xs font-mono uppercase tracking-wider text-zinc-400 mb-2">
+                Nicho / Profissões Liberais & Comércio Local
+              </label>
+              <select 
+                id="calc-niche" 
+                onchange="updateLossCalculator()"
+                class="w-full px-4 py-3.5 rounded-xl bg-zinc-900 border border-white/15 focus:border-emerald-500 focus:outline-none text-sm font-medium text-white transition"
+              >
+                <option value="Advogados / Advocacia & Direito" data-demand="190">Advogados / Advocacia & Direito</option>
+                <option value="Agentes Imobiliários / Corretores" data-demand="175">Agentes Imobiliários / Corretores</option>
+                <option value="Agrônomos / Engenharia Agronômica" data-demand="120">Agrônomos / Engenharia Agronômica</option>
+                <option value="Arquitetos / Arquitetura & Urbanismo" data-demand="145">Arquitetos / Arquitetura & Urbanismo</option>
+                <option value="Assistentes Sociais" data-demand="110">Assistentes Sociais</option>
+                <option value="Auto Peças & Oficinas Mecânicas" data-demand="310">Auto Peças & Oficinas Mecânicas</option>
+                <option value="Barbearias & Salões de Beleza" data-demand="290">Barbearias & Salões de Beleza</option>
+                <option value="Biólogos / Biotecnologia" data-demand="105">Biólogos / Biotecnologia</option>
+                <option value="Biomedicina & Análises Clínicas" data-demand="210">Biomedicina & Análises Clínicas</option>
+                <option value="Contadores / Contabilidade & Fiscal" data-demand="165">Contadores / Contabilidade & Fiscal</option>
+                <option value="Corretores de Seguros" data-demand="150">Corretores de Seguros</option>
+                <option value="Dentistas / Odontologia & Ortodontia" data-demand="280" selected>Dentistas / Odontologia & Ortodontia</option>
+                <option value="Designers / Agências de Design" data-demand="135">Designers / Agências de Design</option>
+                <option value="Economistas / Consultoria Financeira" data-demand="140">Economistas / Consultoria Financeira</option>
+                <option value="Educadores Físicos / Academias & Personal" data-demand="260">Educadores Físicos / Academias & Personal</option>
+                <option value="Enfermeiros / Cuidados de Saúde" data-demand="170">Enfermeiros / Cuidados de Saúde</option>
+                <option value="Engenheiros Civis / Engenharia & Obras" data-demand="160">Engenheiros Civis / Engenharia & Obras</option>
+                <option value="Engenheiros Eletricistas" data-demand="155">Engenheiros Eletricistas</option>
+                <option value="Estética & Cosmetologia" data-demand="275">Estética & Cosmetologia</option>
+                <option value="Farmacêuticos / Farmácias" data-demand="340">Farmacêuticos / Farmácias</option>
+                <option value="Fisioterapeutas / Fisioterapia & Pilates" data-demand="230">Fisioterapeutas / Fisioterapia & Pilates</option>
+                <option value="Fonoaudiólogos / Fonoaudiologia" data-demand="165">Fonoaudiólogos / Fonoaudiologia</option>
+                <option value="Fotógrafos / Estúdios Fotográficos" data-demand="150">Fotógrafos / Estúdios Fotográficos</option>
+                <option value="Gastronomia / Restaurantes & Bares" data-demand="420">Gastronomia / Restaurantes & Bares</option>
+                <option value="Geólogos / Geologia" data-demand="100">Geólogos / Geologia</option>
+                <option value="Médicos / Clínicas Médicas & Especiais" data-demand="320">Médicos / Clínicas Médicas & Especiais</option>
+                <option value="Nutricionistas / Nutrição & Dieta" data-demand="215">Nutricionistas / Nutrição & Dieta</option>
+                <option value="Oftalmologistas / Óticas" data-demand="270">Oftalmologistas / Óticas</option>
+                <option value="Outros Serviços / Comércio Local" data-demand="240">Outros Serviços / Comércio Local</option>
+                <option value="Pediatras / Pediatria" data-demand="250">Pediatras / Pediatria</option>
+                <option value="Periodontistas" data-demand="195">Periodontistas</option>
+                <option value="Personal Trainers / Consultoria Esportiva" data-demand="200">Personal Trainers / Consultoria Esportiva</option>
+                <option value="Podólogos / Podologia" data-demand="185">Podólogos / Podologia</option>
+                <option value="Psicanalistas" data-demand="175">Psicanalistas</option>
+                <option value="Psicólogos / Psicologia & Terapia" data-demand="245">Psicólogos / Psicologia & Terapia</option>
+                <option value="Psiquiatras / Saúde Mental" data-demand="235">Psiquiatras / Saúde Mental</option>
+                <option value="Publicitários / Marketing & Mídia" data-demand="145">Publicitários / Marketing & Mídia</option>
+                <option value="Radiologistas" data-demand="190">Radiologistas</option>
+                <option value="Terapeutas Holísticos / Massoterapia" data-demand="180">Terapeutas Holísticos / Massoterapia</option>
+                <option value="Terapeutas Ocupacionais" data-demand="170">Terapeutas Ocupacionais</option>
+                <option value="Tradutores & Intérpretes" data-demand="115">Tradutores & Intérpretes</option>
+                <option value="Veterinários / Clínicas Pet & Petshops" data-demand="310">Veterinários / Clínicas Pet & Petshops</option>
+              </select>
+            </div>
+
+            <!-- Slider 1: Número de Avaliações no Google (Reviews) -->
+            <div class="p-5 rounded-2xl bg-white/[0.03] border border-white/10">
+              <div class="flex items-center justify-between mb-3">
+                <label for="calc-reviews" class="text-sm font-semibold flex items-center gap-2">
+                  <i data-lucide="star" class="w-4 h-4 text-amber-400"></i>
+                  <span>Número Atual de Avaliações no Google (Reviews)</span>
+                </label>
+                <span id="calc-reviews-display" class="font-mono font-bold text-lg text-emerald-400 bg-emerald-500/10 px-3 py-1 rounded-lg border border-emerald-500/20">
+                  18 avaliações
+                </span>
+              </div>
+              <input 
+                type="range" 
+                id="calc-reviews" 
+                min="0" 
+                max="300" 
+                step="1" 
+                value="18" 
+                oninput="updateLossCalculator()"
+              />
+              <div class="flex justify-between text-[11px] font-mono text-zinc-500 mt-2">
+                <span>0 (Invisível)</span>
+                <span>75 (Média Local)</span>
+                <span>150+</span>
+                <span>300+ (Dominante)</span>
+              </div>
+            </div>
+
+            <!-- Slider 2: Ticket Médio do Serviço (R$) -->
+            <div class="p-5 rounded-2xl bg-white/[0.03] border border-white/10">
+              <div class="flex items-center justify-between mb-3">
+                <label for="calc-ticket" class="text-sm font-semibold flex items-center gap-2">
+                  <i data-lucide="banknote" class="w-4 h-4 text-emerald-400"></i>
+                  <span>Ticket Médio por Cliente / Serviço (R$)</span>
+                </label>
+                <span id="calc-ticket-display" class="font-mono font-bold text-lg text-emerald-400 bg-emerald-500/10 px-3 py-1 rounded-lg border border-emerald-500/20">
+                  R$ 350
+                </span>
+              </div>
+              <input 
+                type="range" 
+                id="calc-ticket" 
+                min="50" 
+                max="5000" 
+                step="25" 
+                value="350" 
+                oninput="updateLossCalculator()"
+              />
+              <div class="flex justify-between text-[11px] font-mono text-zinc-500 mt-2">
+                <span>R$ 50</span>
+                <span>R$ 1.000</span>
+                <span>R$ 2.500</span>
+                <span>R$ 5.000</span>
+              </div>
+            </div>
+
+          </div>
+
+          <div class="mt-6 pt-5 border-t border-white/10 flex items-center justify-between text-xs text-zinc-400">
+            <span class="flex items-center gap-1.5">
+              <i data-lucide="shield-alert" class="w-4 h-4 text-emerald-400"></i>
+              Cálculo baseado em CTR de SEO Local (Top 3 Pack vs. Posição #8+)
+            </span>
+            <span class="font-mono text-emerald-400" id="calc-visibility-score">Score: 28/100</span>
+          </div>
+        </div>
+
+        <!-- Coluna Direita: Painel de Resultados em Tempo Real -->
+        <div class="lg:col-span-5 glass-panel rounded-3xl p-6 sm:p-10 border border-red-500/30 flex flex-col justify-between relative overflow-hidden">
+          <div class="ambient-glow w-64 h-64 bg-red-500/15 -top-10 -right-10"></div>
+
+          <div class="relative z-10">
+            <div class="flex items-center justify-between mb-6">
+              <span class="px-3 py-1 rounded-full bg-red-500/15 border border-red-500/30 text-red-400 font-mono text-xs uppercase font-semibold">
+                Relatório de Evasão Local
+              </span>
+              <span class="font-mono text-xs text-zinc-400" id="calc-niche-badge">Odontologia</span>
+            </div>
+
+            <p class="text-xs font-mono uppercase tracking-wider text-zinc-400 mb-1">
+              Faturamento Desviado para Concorrentes / Mês:
+            </p>
+            <div id="calc-lost-revenue" class="font-display font-extrabold text-4xl sm:text-5xl text-red-400 tracking-tight mb-2">
+              R$ 14.700,00
+            </div>
+            <p class="text-xs text-zinc-400 mb-6">
+              Estimativa anual de perda acumulada: <strong id="calc-lost-annual" class="text-white font-mono">R$ 176.400,00/ano</strong>
+            </p>
+
+            <!-- Métricas Secundárias -->
+            <div class="grid grid-cols-2 gap-3.5 mb-6">
+              <div class="p-4 rounded-2xl bg-white/[0.04] border border-white/10">
+                <div class="flex items-center gap-2 text-xs text-zinc-400 mb-1">
+                  <i data-lucide="navigation" class="w-4 h-4 text-red-400"></i>
+                  <span>Rotas Waze/Maps Perdidas</span>
+                </div>
+                <div id="calc-lost-routes" class="font-mono font-bold text-2xl text-white">
+                  126 <span class="text-xs font-normal text-zinc-400">/mês</span>
+                </div>
+              </div>
+
+              <div class="p-4 rounded-2xl bg-white/[0.04] border border-white/10">
+                <div class="flex items-center gap-2 text-xs text-zinc-400 mb-1">
+                  <i data-lucide="phone-missed" class="w-4 h-4 text-amber-400"></i>
+                  <span>Chamadas WhatsApp Perdidas</span>
+                </div>
+                <div id="calc-lost-leads" class="font-mono font-bold text-2xl text-white">
+                  42 <span class="text-xs font-normal text-zinc-400">/mês</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Diagnóstico Técnico Dinâmico -->
+            <div class="p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/25 mb-6">
+              <div class="flex items-start gap-3">
+                <i data-lucide="zap" class="w-5 h-5 text-emerald-400 shrink-0 mt-0.5"></i>
+                <p class="text-xs sm:text-sm text-zinc-200 leading-relaxed" id="calc-recommendation-text">
+                  Recuperando apenas <strong>2 clientes</strong> por mês através do protocolo ClienteBox, o investimento único de R$ 700 já se paga integralmente.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Botão WhatsApp com Resumo Preenchido Automaticamente -->
+          <div class="relative z-10 space-y-3">
+            <a 
+              id="calc-whatsapp-btn" 
+              href="#" 
+              target="_blank" 
+              rel="noopener noreferrer"
+              class="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-black font-bold text-sm sm:text-base shadow-lg shadow-emerald-500/25 flex items-center justify-center gap-2.5 transition transform hover:-translate-y-0.5"
+            >
+              <span>🔥 Diagnosticar Meu Perfil no Google Agora</span>
+              <i data-lucide="send" class="w-4 h-4"></i>
+            </a>
+            <button onclick="openBriefingModal()" class="w-full py-3 px-4 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-semibold text-zinc-300 transition">
+              Ou preencha a Ficha Oficial de Briefing (10 Campos) →
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       O EFEITO PONTO DE VIRADA (PROVA SOCIAL + GRÁFICO DE TRAÇÃO +40%)
+  ====================================================================== -->
+  <section class="py-20 sm:py-28 border-t border-white/10 bg-white/[0.01]">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+        
+        <!-- Texto & Case Real Dr. Jucelino Castro -->
+        <div class="lg:col-span-6 space-y-6">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 font-mono text-xs uppercase">
+            <span>O Efeito Ponto de Virada</span>
+          </div>
+          <h2 class="font-display font-extrabold text-3xl sm:text-4xl tracking-tight apple-gradient-text">
+            De dias intercalados a um fluxo contínuo de contatos locais.
+          </h2>
+          <p class="text-zinc-400 text-base leading-relaxed">
+            Antes da intervenção técnica da ClienteBox, os perfis enfrentam altas oscilações algorítmicas. Com o protocolo de correção primária, imagens georreferenciadas EXIF e UTMs no WhatsApp, a relevância territorial do perfil é destravada.
+          </p>
+
+          <!-- Card Depoimento -->
+          <div class="glass-panel p-6 sm:p-8 rounded-3xl border-l-4 border-l-emerald-500">
+            <div class="flex items-center gap-1 text-amber-400 mb-3">
+              <i data-lucide="star" class="w-4 h-4 fill-current"></i>
+              <i data-lucide="star" class="w-4 h-4 fill-current"></i>
+              <i data-lucide="star" class="w-4 h-4 fill-current"></i>
+              <i data-lucide="star" class="w-4 h-4 fill-current"></i>
+              <i data-lucide="star" class="w-4 h-4 fill-current"></i>
+            </div>
+            <blockquote class="text-sm sm:text-base text-zinc-200 italic leading-relaxed mb-5">
+              "Em menos de 15 dias após os ajustes de georreferenciamento e links de atendimento, registramos um aumento de 40% no envio de rotas para o consultório. É o investimento de maior ROI na história da clínica."
+            </blockquote>
+            <div class="flex items-center gap-3">
+              <div class="w-11 h-11 rounded-full bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center font-bold text-emerald-300">
+                JC
+              </div>
+              <div>
+                <div class="font-bold text-white text-sm">Dr. Jucelino Castro</div>
+                <div class="text-xs text-emerald-400">JC Fisioterapia Especializada</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Gráfico Visual de Tração (+40% Rotas/Dia) -->
+        <div class="lg:col-span-6 glass-panel p-6 sm:p-8 rounded-3xl">
+          <div class="flex items-center justify-between mb-6">
+            <div>
+              <h3 class="font-display font-bold text-lg text-white">Histórico de Tráfego Local (Rotas/Dia)</h3>
+              <p class="text-xs text-zinc-400">Mês Anterior (Inércia) vs. Após Otimização ClienteBox</p>
+            </div>
+            <span class="px-3 py-1.5 rounded-xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 font-mono font-bold text-sm">
+              +40% de Tração
+            </span>
+          </div>
+
+          <!-- Barras Comparativas -->
+          <div class="h-56 flex items-end justify-between gap-2 sm:gap-3 pt-8 pb-2 px-2 border-b border-white/10">
+            <div class="flex-1 flex flex-col items-center gap-2">
+              <div class="w-full bg-zinc-700/60 rounded-t-lg h-16"></div>
+              <span class="text-[10px] font-mono text-zinc-500">Sem 1</span>
+            </div>
+            <div class="flex-1 flex flex-col items-center gap-2">
+              <div class="w-full bg-zinc-700/60 rounded-t-lg h-12"></div>
+              <span class="text-[10px] font-mono text-zinc-500">Sem 2</span>
+            </div>
+            <div class="flex-1 flex flex-col items-center gap-2">
+              <div class="w-full bg-amber-500/60 rounded-t-lg h-24 relative">
+                <span class="absolute -top-6 left-1/2 -translate-x-1/2 text-[9px] font-mono text-amber-300 whitespace-nowrap">Intervenção</span>
+              </div>
+              <span class="text-[10px] font-mono text-amber-400">Setup</span>
+            </div>
+            <div class="flex-1 flex flex-col items-center gap-2">
+              <div class="w-full bg-emerald-500/70 rounded-t-lg h-32"></div>
+              <span class="text-[10px] font-mono text-emerald-400">Sem 3</span>
+            </div>
+            <div class="flex-1 flex flex-col items-center gap-2">
+              <div class="w-full bg-emerald-500/85 rounded-t-lg h-40"></div>
+              <span class="text-[10px] font-mono text-emerald-400">Sem 4</span>
+            </div>
+            <div class="flex-1 flex flex-col items-center gap-2">
+              <div class="w-full bg-gradient-to-t from-emerald-600 to-emerald-400 rounded-t-lg h-44 shadow-[0_0_25px_rgba(16,185,129,0.5)]"></div>
+              <span class="text-[10px] font-mono font-bold text-emerald-300">Top #1</span>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between text-xs text-zinc-400 mt-4">
+            <span class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-zinc-600"></span> Antes (Inércia Algorítmica)</span>
+            <span class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span> Após Otimização (Tração Contínua)</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       4. CORREÇÃO DE AUTORIDADE: CARD EXECUTIVO VERIFICADO (RÔMULO CHAVES)
+       (Sem botão "Alterar Foto" - Design Executivo Limpo & Verificado)
+  ====================================================================== -->
+  <section class="py-20 sm:py-28 relative overflow-hidden">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+      
+      <div class="glass-panel rounded-3xl p-8 sm:p-12 border border-emerald-500/30 relative overflow-hidden">
+        <div class="ambient-glow w-80 h-80 bg-emerald-500/15 -bottom-20 -right-20"></div>
+
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-8 items-center relative z-10">
+          
+          <!-- Avatar & Insígnia Executiva Verificada (Sem botão Alterar Foto) -->
+          <div class="md:col-span-4 flex flex-col items-center text-center">
+            <div class="relative w-32 h-32 sm:w-36 sm:h-36 rounded-3xl bg-gradient-to-br from-emerald-500/30 via-zinc-900 to-cyan-500/20 p-1 border border-emerald-400/40 shadow-2xl mb-4">
+              <div class="w-full h-full rounded-[20px] bg-zinc-900 flex flex-col items-center justify-center relative overflow-hidden">
+                <span class="font-display font-extrabold text-4xl apple-gradient-text tracking-tight">RC</span>
+                <span class="text-[10px] font-mono uppercase tracking-widest text-emerald-400 mt-1">Lead Strategist</span>
+              </div>
+              <!-- Selo Verificado -->
+              <div class="absolute -bottom-2 -right-2 px-2.5 py-1 rounded-full bg-emerald-500 text-black font-bold text-[11px] flex items-center gap-1 shadow-lg">
+                <i data-lucide="badge-check" class="w-3.5 h-3.5"></i>
+                <span>Verificado</span>
+              </div>
+            </div>
+
+            <h3 class="font-display font-bold text-xl text-white">Rômulo Chaves da Silva</h3>
+            <p class="text-xs font-mono text-emerald-400 uppercase tracking-wider mt-0.5">
+              Especialista em SEO Local & Engenharia de Sistemas
+            </p>
+            <div class="mt-3 inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-white/5 border border-white/10 text-xs text-zinc-300">
+              <i data-lucide="shield" class="w-3.5 h-3.5 text-emerald-400"></i>
+              <span>Auditorias Exclusivas • Máx. 8 Empresas/Mês</span>
+            </div>
+          </div>
+
+          <!-- Declaração de Autoridade & Compromisso -->
+          <div class="md:col-span-8 space-y-5">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/5 border border-white/10 text-xs font-mono uppercase text-zinc-300">
+              <span>Atendimento Direto & Sem Intermediários</span>
+            </div>
+
+            <h2 class="font-display font-bold text-2xl sm:text-3xl text-white leading-snug">
+              "Eu não terceirizo a inteligência estratégica da sua empresa para robôs ou estagiários."
+            </h2>
+
+            <p class="text-zinc-300 text-base leading-relaxed">
+              Quem audita o seu perfil no Google Business Profile, mapeia a malha de concorrentes do seu bairro, injeta os metadados geográficos EXIF e cria o plano de blindagem algorítmica <strong class="text-white">sou eu pessoalmente</strong>.
+            </p>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+              <div class="p-4 rounded-2xl bg-white/[0.03] border border-white/10 flex items-start gap-3">
+                <i data-lucide="map-pin" class="w-5 h-5 text-emerald-400 shrink-0 mt-0.5"></i>
+                <div>
+                  <div class="font-bold text-sm text-white">Exclusividade Territorial</div>
+                  <div class="text-xs text-zinc-400 mt-0.5">Apenas 8 empresas por mês para evitar conflito de interesse no mesmo raio local.</div>
+                </div>
+              </div>
+              <div class="p-4 rounded-2xl bg-white/[0.03] border border-white/10 flex items-start gap-3">
+                <i data-lucide="file-Spreadsheet" class="w-5 h-5 text-emerald-400 shrink-0 mt-0.5"></i>
+                <div>
+                  <div class="font-bold text-sm text-white">Entrega Executiva A4</div>
+                  <div class="text-xs text-zinc-400 mt-0.5">Relatório técnico de 6 páginas comprovando a parametrização e métricas reais.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       OS 4 PILARES DO MÉTODO CLIENTEBOX & OFERTA DE TAXA ÚNICA (R$ 700)
+  ====================================================================== -->
+  <section id="metodo" class="py-20 sm:py-28 border-t border-white/10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      
+      <!-- Cabeçalho 4 Pilares -->
+      <div class="text-center max-w-3xl mx-auto mb-16">
+        <span class="text-xs font-mono uppercase tracking-widest text-emerald-400">Protocolo de Execução</span>
+        <h2 class="font-display font-extrabold text-3xl sm:text-5xl tracking-tight mt-2 mb-4 apple-gradient-text">
+          Os 4 Pilares do Método ClienteBox
+        </h2>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-24">
+        <!-- Pilar 01 -->
+        <div class="glass-panel p-7 rounded-3xl hover:border-emerald-500/40 transition group">
+          <div class="font-mono font-bold text-3xl text-emerald-400/40 group-hover:text-emerald-400 transition mb-4">01</div>
+          <h3 class="font-display font-bold text-xl text-white mb-2">Auditoria de Categoria</h3>
+          <p class="text-sm text-zinc-400 leading-relaxed">
+            Correção precisa das categorias primárias e secundárias para alinhar seu perfil aos termos de maior volume de busca imediata no bairro.
+          </p>
+        </div>
+        <!-- Pilar 02 -->
+        <div class="glass-panel p-7 rounded-3xl hover:border-emerald-500/40 transition group">
+          <div class="font-mono font-bold text-3xl text-emerald-400/40 group-hover:text-emerald-400 transition mb-4">02</div>
+          <h3 class="font-display font-bold text-xl text-white mb-2">UTMs no WhatsApp</h3>
+          <p class="text-sm text-zinc-400 leading-relaxed">
+            Parametrização completa de links rastreáveis para você saber exatamente quantas vendas e mensagens vieram do Google Maps.
+          </p>
+        </div>
+        <!-- Pilar 03 -->
+        <div class="glass-panel p-7 rounded-3xl hover:border-emerald-500/40 transition group">
+          <div class="font-mono font-bold text-3xl text-emerald-400/40 group-hover:text-emerald-400 transition mb-4">03</div>
+          <h3 class="font-display font-bold text-xl text-white mb-2">Georreferenciamento</h3>
+          <p class="text-sm text-zinc-400 leading-relaxed">
+            Imagens com metadados geográficos EXIF GPS da sua sede enviadas ao servidor do Google para fortalecer autoridade territorial.
+          </p>
+        </div>
+        <!-- Pilar 04 -->
+        <div class="glass-panel p-7 rounded-3xl hover:border-emerald-500/40 transition group">
+          <div class="font-mono font-bold text-3xl text-emerald-400/40 group-hover:text-emerald-400 transition mb-4">04</div>
+          <h3 class="font-display font-bold text-xl text-white mb-2">Blindagem Algorítmica</h3>
+          <p class="text-sm text-zinc-400 leading-relaxed">
+            Monitoramento preventivo contra edições maliciosas ("sugerir uma edição") e alteração de endereços/telefones por concorrentes.
+          </p>
+        </div>
+      </div>
+
+      <!-- Card Oferta de Entrada - Taxa Única R$ 700,00 -->
+      <div class="max-w-4xl mx-auto glass-panel rounded-3xl p-8 sm:p-12 border-2 border-emerald-500/40 shadow-[0_0_70px_rgba(16,185,129,0.15)]">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          
+          <div class="lg:col-span-7 space-y-4">
+            <span class="inline-block px-3.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 font-mono text-xs uppercase font-semibold">
+              Oferta de Entrada — Taxa Única
+            </span>
+            <h3 class="font-display font-extrabold text-3xl sm:text-4xl text-white">
+              Aceleração Total do Perfil
+            </h3>
+            <p class="text-zinc-400 text-sm sm:text-base">
+              Tudo o que a sua empresa precisa para assumir o Top #1 do mapa local, sem fidelidade ou mensalidade obrigatória.
+            </p>
+
+            <div class="space-y-3 pt-3">
+              <div class="flex items-center justify-between p-3 rounded-xl bg-white/[0.03] border border-white/10 text-sm">
+                <span class="flex items-center gap-2 text-zinc-200"><i data-lucide="check" class="w-4 h-4 text-emerald-400"></i> Auditoria e Correção de Categorias Primária e Secundária</span>
+                <span class="font-mono text-zinc-400 line-through text-xs">R$ 600</span>
+              </div>
+              <div class="flex items-center justify-between p-3 rounded-xl bg-white/[0.03] border border-white/10 text-sm">
+                <span class="flex items-center gap-2 text-zinc-200"><i data-lucide="check" class="w-4 h-4 text-emerald-400"></i> Parametrização de UTM WhatsApp & Links Rápidos</span>
+                <span class="font-mono text-zinc-400 line-through text-xs">R$ 500</span>
+              </div>
+              <div class="flex items-center justify-between p-3 rounded-xl bg-white/[0.03] border border-white/10 text-sm">
+                <span class="flex items-center gap-2 text-zinc-200"><i data-lucide="check" class="w-4 h-4 text-emerald-400"></i> Upload de Fotos Georreferenciadas com Meta-Tags EXIF</span>
+                <span class="font-mono text-zinc-400 line-through text-xs">R$ 800</span>
+              </div>
+              <div class="flex items-center justify-between p-3 rounded-xl bg-white/[0.03] border border-white/10 text-sm">
+                <span class="flex items-center gap-2 text-zinc-200"><i data-lucide="check" class="w-4 h-4 text-emerald-400"></i> Relatório Executivo Oficial de 6 Páginas A4 em PDF</span>
+                <span class="font-mono text-zinc-400 line-through text-xs">R$ 1.000</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Box Preço e Ação -->
+          <div class="lg:col-span-5 p-6 sm:p-8 rounded-2xl bg-white/[0.04] border border-white/10 text-center space-y-4">
+            <div class="text-xs font-mono text-zinc-400">
+              Valor Total Combinado: <span class="line-through text-red-400">R$ 2.900,00</span>
+            </div>
+            <div class="font-display font-extrabold text-4xl sm:text-5xl text-emerald-400">
+              R$ 700,00
+            </div>
+            <div class="text-xs font-mono uppercase tracking-wider text-zinc-300 bg-white/5 py-1.5 rounded-lg">
+              Taxa Única • Sem Mensalidade Obrigatória
+            </div>
+            <p class="text-xs text-zinc-400">
+              ROI comprovado logo nos primeiros clientes locais atendidos.
+            </p>
+            <button onclick="openBriefingModal()" class="w-full py-4 px-5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-black font-bold text-sm shadow-lg shadow-emerald-500/25 transition flex items-center justify-center gap-2">
+              <span>📋 Preencher Briefing (10 Campos)</span>
+            </button>
+            <a href="https://wa.me/5568981034408?text=Ol%C3%A1%20R%C3%B4mulo!%20Quero%20garantir%20uma%20das%208%20vagas%20mensais%20de%20Acelera%C3%A7%C3%A3o%20Total%20da%20ClienteBox%20(Taxa%20%C3%9Anica%20R%24%20700)." target="_blank" rel="noopener noreferrer" class="w-full py-3 px-4 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-semibold text-zinc-200 flex items-center justify-center gap-2 transition">
+              <i data-lucide="message-circle" class="w-4 h-4 text-emerald-400"></i>
+              <span>Falar Direto pelo WhatsApp</span>
+            </a>
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       FAQ: DÚVIDAS FREQUENTES SOBRE A GESTÃO
+  ====================================================================== -->
+  <section class="py-20 border-t border-white/10">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center mb-12">
+        <span class="text-xs font-mono uppercase tracking-widest text-emerald-400">Dúvidas Frequentes</span>
+        <h2 class="font-display font-bold text-3xl sm:text-4xl mt-2 apple-gradient-text">
+          Perguntas Frequentes sobre a Gestão
+        </h2>
+      </div>
+
+      <div class="space-y-4">
+        <details class="glass-panel rounded-2xl p-6 group" open>
+          <summary class="font-display font-bold text-base sm:text-lg cursor-pointer flex items-center justify-between list-none">
+            <span>Em quanto tempo vejo os primeiros resultados no meu perfil do Google?</span>
+            <i data-lucide="chevron-down" class="w-5 h-5 text-emerald-400 transition-transform group-open:rotate-180"></i>
+          </summary>
+          <p class="text-sm text-zinc-400 mt-3 leading-relaxed">
+            Muitas empresas destravam as primeiras solicitações de rotas e contatos via WhatsApp nas primeiras 48 a 72 horas após as correções técnicas de categoria, imagens georreferenciadas EXIF e links de comunicação direta.
+          </p>
+        </details>
+
+        <details class="glass-panel rounded-2xl p-6 group">
+          <summary class="font-display font-bold text-base sm:text-lg cursor-pointer flex items-center justify-between list-none">
+            <span>Preciso pagar mensalidade obrigatória para manter a otimização?</span>
+            <i data-lucide="chevron-down" class="w-5 h-5 text-emerald-400 transition-transform group-open:rotate-180"></i>
+          </summary>
+          <p class="text-sm text-zinc-400 mt-3 leading-relaxed">
+            Não. O protocolo de Aceleração Total (R$ 700) é uma taxa única de engenharia e reestruturação completa. Toda a propriedade intelectual e as otimizações permanecem na conta oficial da sua empresa.
+          </p>
+        </details>
+
+        <details class="glass-panel rounded-2xl p-6 group">
+          <summary class="font-display font-bold text-base sm:text-lg cursor-pointer flex items-center justify-between list-none">
+            <span>Como sei que as mensagens e ligações estão vindo especificamente do Google Maps?</span>
+            <i data-lucide="chevron-down" class="w-5 h-5 text-emerald-400 transition-transform group-open:rotate-180"></i>
+          </summary>
+          <p class="text-sm text-zinc-400 mt-3 leading-relaxed">
+            Implementamos parâmetros de rastreio UTM exclusivos no botão de WhatsApp e site da sua ficha, além de entregar o Relatório Executivo A4 com a telemetria auditada diretamente da API do Google Business Profile.
+          </p>
+        </details>
+
+        <details class="glass-panel rounded-2xl p-6 group">
+          <summary class="font-display font-bold text-base sm:text-lg cursor-pointer flex items-center justify-between list-none">
+            <span>O que acontece se um concorrente tentar mudar o meu endereço ou horário no Google?</span>
+            <i data-lucide="chevron-down" class="w-5 h-5 text-emerald-400 transition-transform group-open:rotate-180"></i>
+          </summary>
+          <p class="text-sm text-zinc-400 mt-3 leading-relaxed">
+            O Pilar 04 (Blindagem Algorítmica) trava a consistência de NAP (Nome, Endereço e Telefone) com sinais cruzados e metadados GPS, impedindo que sugestões maliciosas de terceiros derrubem seu pino.
+          </p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       RODAPÉ OFICIAL + ACESSO À ÁREA DE GESTÃO DE CLIENTES
+  ====================================================================== -->
+  <footer class="border-t border-white/10 py-12 bg-[#030305]">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-6">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-lg bg-emerald-500/20 border border-emerald-500/30 flex items-center justify-center font-bold text-emerald-400 text-sm">
+          CB
+        </div>
+        <div>
+          <div class="font-display font-bold text-sm text-white">ClienteBox — Gestão & Inteligência Local</div>
+          <div class="text-xs text-zinc-500">© 2026 ClienteBox. Desenvolvido por Rômulo Chaves da Silva. Todos os direitos reservados.</div>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-4">
+        <button onclick="openBriefingModal()" class="text-xs font-semibold text-emerald-400 hover:underline">
+          Abrir Briefing Oficial (10 Campos)
+        </button>
+        <button onclick="openAdminModal()" class="px-4 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-medium text-zinc-300 flex items-center gap-2 transition">
+          <i data-lucide="layout-dashboard" class="w-3.5 h-3.5 text-emerald-400"></i>
+          <span>Acessar Área de Gestão de Clientes</span>
+        </button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- =====================================================================
+       4. MODAL / DRAWER LIMPO: BRIEFING OFICIAL DE 10 CAMPOS -> WHATSAPP
+  ====================================================================== -->
+  <div id="briefing-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 sm:p-6 bg-black/80 backdrop-blur-xl">
+    <div class="glass-panel w-full max-w-3xl max-h-[90vh] overflow-y-auto rounded-3xl p-6 sm:p-10 border border-emerald-500/30 relative shadow-2xl">
+      
+      <div class="flex items-start justify-between gap-4 pb-6 border-b border-white/10">
+        <div>
+          <span class="text-xs font-mono uppercase tracking-wider text-emerald-400">Ficha Oficial de Otimização & Briefing</span>
+          <h3 class="font-display font-extrabold text-2xl sm:text-3xl text-white mt-1">
+            Briefing para o Google Meu Negócio
+          </h3>
+          <p class="text-xs sm:text-sm text-zinc-400 mt-1">
+            Preencha os 10 campos estratégicos abaixo para darmos início ao alinhamento de SEO Local e blindagem do seu perfil.
+          </p>
+        </div>
+        <button onclick="closeBriefingModal()" class="p-2 rounded-xl bg-white/5 hover:bg-white/10 text-zinc-400 hover:text-white transition">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form id="briefing-form" onsubmit="submitBriefingToWhatsApp(event)" class="space-y-5 mt-6">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <!-- 1 -->
+          <div>
+            <label class="block text-xs font-mono text-zinc-300 mb-1.5">1. Nome Oficial da Empresa (Como no Google) *</label>
+            <input type="text" id="bf-1" required placeholder="Ex: Clínica Integrada Vida" class="w-full px-4 py-3 rounded-xl bg-white/5 border border-white/15 focus:border-emerald-500 focus:outline-none text-sm" />
+          </div>
+          <!-- 2 -->
+          <div>
+            <label class="block text-xs font-mono text-zinc-300 mb-1.5">2. Nome do Responsável e Cargo *</label>
+            <input type="text" id="bf-2" required placeholder="Ex: Dr. Carlos - Diretor Clínico" class="w-full px-4 py-3 rounded-xl bg-white/5 border border-white/15 focus:border-emerald-500 focus:outline-none text-sm" />
+          </div>
+          <!-- 3 -->
+          <div>
+            <label class="block text-xs font-mono text-zinc-300 mb-1.5">3. Telefone / WhatsApp de Atendimento *</label>
+            <input type="tel" id="bf-3" required placeholder="Ex: (68) 99999-9999" class="w-full px-4 py-3 rounded-xl bg-white/5 border border-white/15 focus:border-emerald-500 focus:outline-none text-sm" />
+          </div>
+          <!-- 4 -->
+          <div>
+            <label class="block text-xs font-mono text-zinc-300 mb-1.5">4. Ramo / Categoria Principal no Google *</label>
+            <input type="text" id="bf-4" required placeholder="Ex: Clínica Odontológica / Advocacia" class="w-full px-4 py-3 rounded-xl bg-white/5 border border-white/15 focus:border-emerald-500 focus:outline-none text-sm" />
+          </div>
+        </div>
+
+        <!-- 5 -->
+        <div>
+          <label class="block text-xs font-mono text-zinc-300 mb-1.5">5. Tipo de Atendimento Oferecido *</label>
+          <select id="bf-5" required class="w-full px-4 py-3 rounded-xl bg-zinc-900 border border-white/15 focus:border-emerald-500 focus:outline-none text-sm text-white">
+            <option value="Atendimento Presencial Físico (Na Sede)">Atendimento Presencial Físico (Na Sede)</option>
+            <option value="Atendimento em Domicílio / Área de Cobertura">Atendimento em Domicílio / Área de Cobertura</option>
+            <option value="Ambos (Sede Física + Domicílio / Cobertura)">Ambos (Sede Física + Domicílio / Cobertura)</option>
+          </select>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <!-- 6 -->
+          <div>
+            <label class="block text-xs font-mono text-zinc-300 mb-1.5">6. Endereço Completo com Ponto de Referência</label>
+            <input type="text" id="bf-6" placeholder="Rua, Número, Bairro, Cidade e Referência" class="w-full px-4 py-3 rounded-xl bg-white/5 border border-white/15 focus:border-emerald-500 focus:outline-none text-sm" />
+          </div>
+          <!-- 7 -->
+          <div>
+            <label class="block text-xs font-mono text-zinc-300 mb-1.5">7. Horário de Funcionamento Exato</label>
+            <input type="text" id="bf-7" placeholder="Ex: Seg a Sex 08h às 18h, Sáb 08h às 12h" class="w-full px-4 py-3 rounded-xl bg-white/5 border border-white/15 focus:border-emerald-500 focus:outline-none text-sm" />
+          </div>
+        </div>
+
+        <!-- 8 -->
+        <div>
+          <label class="block text-xs font-mono text-zinc-300 mb-1.5">8. Site Oficial, Instagram ou Cardápio Digital</label>
+          <input type="text" id="bf-8" placeholder="Ex: @suaempresa ou www.suaempresa.com.br" class="w-full px-4 py-3 rounded-xl bg-white/5 border border-white/15 focus:border-emerald-500 focus:outline-none text-sm" />
+        </div>
+
+        <!-- 9 -->
+        <div>
+          <label class="block text-xs font-mono text-zinc-300 mb-1.5">9. Principais Serviços / Produtos que Mais Deseja Vender no Google *</label>
+          <textarea id="bf-9" rows="2" required placeholder="Liste os serviços de maior margem ou procura..." class="w-full px-4 py-3 rounded-xl bg-white/5 border border-white/15 focus:border-emerald-500 focus:outline-none text-sm"></textarea>
+        </div>
+
+        <!-- 10 -->
+        <div>
+          <label class="block text-xs font-mono text-zinc-300 mb-1.5">10. Diferenciais da Empresa e Pontos Fortes</label>
+          <textarea id="bf-10" rows="2" placeholder="Ex: Estacionamento próprio, atendimento 24h, equipamentos importados..." class="w-full px-4 py-3 rounded-xl bg-white/5 border border-white/15 focus:border-emerald-500 focus:outline-none text-sm"></textarea>
+        </div>
+
+        <div class="pt-4 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4">
+          <span class="text-xs text-zinc-400 flex items-center gap-1.5">
+            <i data-lucide="lock" class="w-3.5 h-3.5 text-emerald-400"></i>
+            Envio direto e formatado para o WhatsApp de Rômulo Chaves
+          </span>
+          <button type="submit" class="w-full sm:w-auto px-8 py-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-black font-bold text-sm shadow-lg shadow-emerald-500/30 flex items-center justify-center gap-2 transition">
+            <span>Enviar Ficha de Briefing Agora</span>
+            <i data-lucide="send" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MODAL ÁREA RESTRITA / GESTÃO DE CLIENTES
+  ====================================================================== -->
+  <div id="admin-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-xl">
+    <div class="glass-panel w-full max-w-md rounded-3xl p-8 border border-white/15 relative">
+      <button onclick="closeAdminModal()" class="absolute top-5 right-5 p-2 rounded-xl bg-white/5 hover:bg-white/10 text-zinc-400">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+      <div class="flex items-center gap-3 mb-6">
+        <div class="w-10 h-10 rounded-xl bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald-400">
+          <i data-lucide="shield-check" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <h3 class="font-display font-bold text-xl text-white">Área Restrita ClienteBox</h3>
+          <p class="text-xs text-zinc-400">Painel de Gestão & Relatórios A4</p>
+        </div>
+      </div>
+      <form onsubmit="handleAdminLogin(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-mono uppercase text-zinc-400 mb-1">Credencial / E-mail</label>
+          <input type="text" required placeholder="admin@clientebox.com.br" class="w-full px-4 py-3 rounded-xl bg-white/5 border border-white/15 focus:border-emerald-500 focus:outline-none text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-mono uppercase text-zinc-400 mb-1">Chave de Acesso</label>
+          <input type="password" required placeholder="••••••••" class="w-full px-4 py-3 rounded-xl bg-white/5 border border-white/15 focus:border-emerald-500 focus:outline-none text-sm" />
+        </div>
+        <p id="admin-feedback" class="text-xs text-amber-400 hidden"></p>
+        <button type="submit" class="w-full py-3.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-black font-bold text-sm transition">
+          Autenticar no Painel
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       SCRIPTS: MOTOR 3D 180 FRAMES, CALCULADORA & MODAIS
+  ====================================================================== -->
+  <script>
+    // Inicializa ícones Lucide
+    lucide.createIcons();
+
+    // Número Oficial de WhatsApp da ClienteBox (Rômulo Chaves)
+    const WHATSAPP_NUMBER = "5568981034408";
+
+    // Controles de Acessibilidade e Tema
+    let currentFontScale = 1;
+    function adjustFontSize(delta) {
+      currentFontScale = Math.min(1.25, Math.max(0.85, currentFontScale + delta));
+      document.documentElement.style.setProperty('--font-scale', currentFontScale);
+      const label = document.getElementById('font-pct-label');
+      if (label) label.textContent = Math.round(currentFontScale * 100) + '%';
+    }
+    function resetFontSize() {
+      currentFontScale = 1;
+      document.documentElement.style.setProperty('--font-scale', 1);
+      const label = document.getElementById('font-pct-label');
+      if (label) label.textContent = '100%';
+    }
+    function toggleTheme() {
+      const html = document.documentElement;
+      const isLight = html.classList.toggle('light');
+      document.getElementById('icon-sun').classList.toggle('hidden', !isLight);
+      document.getElementById('icon-moon').classList.toggle('hidden', isLight);
+      document.getElementById('theme-label').textContent = isLight ? 'Tema Escuro' : 'Tema Claro';
+    }
+    function toggleMobileMenu() {
+      document.getElementById('mobile-menu').classList.toggle('hidden');
+    }
+
+    // Controles dos Modais (Briefing 10 Campos & Área Restrita)
+    function openBriefingModal() {
+      const modal = document.getElementById('briefing-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+    function closeBriefingModal() {
+      const modal = document.getElementById('briefing-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+    function openAdminModal() {
+      const modal = document.getElementById('admin-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+    function closeAdminModal() {
+      const modal = document.getElementById('admin-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+    function handleAdminLogin(e) {
+      e.preventDefault();
+      const fb = document.getElementById('admin-feedback');
+      fb.textContent = "Acesso restrito ao ambiente de auditoria. Solicite seu token diretamente ao especialista Rômulo Chaves.";
+      fb.classList.remove('hidden');
+    }
+
+    // Envio dos 10 Campos do Briefing Formatados para o WhatsApp
+    function submitBriefingToWhatsApp(e) {
+      e.preventDefault();
+      const msg = [
+        "📋 *FICHA OFICIAL DE BRIEFING - CLIENTEBOX*",
+        "-----------------------------------------",
+        `*1. Nome no Google:* ${document.getElementById('bf-1').value}`,
+        `*2. Responsável/Cargo:* ${document.getElementById('bf-2').value}`,
+        `*3. WhatsApp de Atendimento:* ${document.getElementById('bf-3').value}`,
+        `*4. Categoria Principal:* ${document.getElementById('bf-4').value}`,
+        `*5. Tipo de Atendimento:* ${document.getElementById('bf-5').value}`,
+        `*6. Endereço e Referência:* ${document.getElementById('bf-6').value || 'Não informado'}`,
+        `*7. Horário de Funcionamento:* ${document.getElementById('bf-7').value || 'Não informado'}`,
+        `*8. Site / Instagram:* ${document.getElementById('bf-8').value || 'Não informado'}`,
+        `*9. Serviços Mais Vendidos:* ${document.getElementById('bf-9').value}`,
+        `*10. Diferenciais:* ${document.getElementById('bf-10').value || 'Não informado'}`,
+        "-----------------------------------------",
+        "Solicito análise e ativação do protocolo ClienteBox."
+      ].join("\n");
+
+      const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`;
+      window.open(url, '_blank');
+      closeBriefingModal();
+    }
+
+    // Calculadora Interativa de Auto-Diagnóstico de Perdas (#diagnostico)
+    function updateLossCalculator() {
+      const company = document.getElementById('calc-company').value.trim() || 'Minha Empresa';
+      const city = document.getElementById('calc-city').value.trim() || 'Brasil';
+      const nicheSelect = document.getElementById('calc-niche');
+      const selectedOption = nicheSelect.options[nicheSelect.selectedIndex];
+      const nicheName = selectedOption.value;
+      const baseDemand = parseInt(selectedOption.getAttribute('data-demand') || '220', 10);
+
+      const reviews = parseInt(document.getElementById('calc-reviews').value, 10);
+      const ticket = parseInt(document.getElementById('calc-ticket').value, 10);
+
+      document.getElementById('calc-reviews-display').textContent = `${reviews} avaliações`;
+      document.getElementById('calc-ticket-display').textContent = ticket.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 });
+      document.getElementById('calc-niche-badge').textContent = nicheName.split('/')[0].trim();
+
+      // Cálculo de déficit de autoridade local (quanto menos reviews frente ao benchmark de 160, maior o desvio)
+      const authorityFactor = Math.max(0.18, 1 - (reviews / 240));
+      const lostRoutes = Math.max(12, Math.round(baseDemand * authorityFactor * 0.58));
+      const lostLeads = Math.max(4, Math.round(lostRoutes * 0.33));
+      const convertedClientsLost = Math.max(2, Math.round(lostLeads * 0.35));
+      const lostMonthlyRevenue = convertedClientsLost * ticket;
+      const lostAnnualRevenue = lostMonthlyRevenue * 12;
+
+      const score = Math.min(94, Math.max(14, Math.round(100 - (authorityFactor * 78))));
+      document.getElementById('calc-visibility-score').textContent = `Score de Presença: ${score}/100`;
+
+      document.getElementById('calc-lost-revenue').textContent = lostMonthlyRevenue.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+      document.getElementById('calc-lost-annual').textContent = lostAnnualRevenue.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }) + '/ano';
+      document.getElementById('calc-lost-routes').innerHTML = `${lostRoutes} <span class="text-xs font-normal text-zinc-400">/mês</span>`;
+      document.getElementById('calc-lost-leads').innerHTML = `${lostLeads} <span class="text-xs font-normal text-zinc-400">/mês</span>`;
+
+      const clientsToBreakEven = Math.max(1, Math.ceil(700 / ticket));
+      document.getElementById('calc-recommendation-text').innerHTML = 
+        `Recuperando apenas <strong>${clientsToBreakEven} cliente(s)</strong> através do protocolo ClienteBox, o investimento único de R$ 700,00 já é 100% pago.`;
+
+      const waText = [
+        `Olá Rômulo! Fiz o Auto-Diagnóstico de Perdas na *ClienteBox*:`,
+        `• *Empresa:* ${company} (${city})`,
+        `• *Nicho:* ${nicheName}`,
+        `• *Reviews Atuais:* ${reviews} avaliações`,
+        `• *Ticket Médio:* R$ ${ticket}`,
+        `• *Rotas Perdidas Estimadas:* ${lostRoutes}/mês`,
+        `• *Faturamento Desviado:* ${lostMonthlyRevenue.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}/mês`,
+        `Quero destravar meu perfil e assumir o Top #1 do Google Maps!`
+      ].join("\n");
+
+      document.getElementById('calc-whatsapp-btn').href = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(waText)}`;
+    }
+
+    // =========================================================================
+    // LINHA 540: SUPORTE NATIVO PARA VÍDEO REAL (.webp) OU MOTOR 3D PROCEDURAL
+    // Se você gerar um vídeo 3D e extrair os 180 quadros na pasta /frames/frame_0001.webp,
+    // basta mudar USE_IMAGE_SEQUENCE para true que ele desenha quadro a quadro automaticamente.
+    // =========================================================================
+    const USE_IMAGE_SEQUENCE = false;
+    const TOTAL_FRAMES = 180;
+    const loadedFrames = [];
+
+    if (USE_IMAGE_SEQUENCE) {
+      for (let i = 1; i <= TOTAL_FRAMES; i++) {
+        const img = new Image();
+        const frameNum = String(i).padStart(4, '0');
+        img.src = `/frames/frame_${frameNum}.webp`;
+        loadedFrames.push(img);
+      }
+    }
+
+    // Configuração do Canvas 3D Isométrico & Partículas
+    const canvas = document.getElementById('map-canvas');
+    const ctx = canvas.getContext('2d');
+    let cw = window.innerWidth;
+    let ch = window.innerHeight;
+
+    function resizeCanvas() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      cw = window.innerWidth;
+      ch = window.innerHeight;
+      canvas.width = cw * dpr;
+      canvas.height = ch * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    // Geração de Partículas de Clientes Locais (45 partículas em movimento)
+    const particles = Array.from({ length: 45 }, (_, i) => ({
+      progress: (i / 45),
+      speed: 0.0035 + (i % 5) * 0.0008,
+      lane: i % 3, // 3 rotas concorrentes que se convertem para a empresa no Estágio 3
+      offset: (Math.sin(i * 12.3) * 28)
+    }));
+
+    // Função de Projeção Isométrica 3D Suave
+    function isoProject(x, y, z, zoom, pitch) {
+      const sx = cw / 2 + (x - y) * Math.cos(0.46) * zoom;
+      const sy = ch / 2 + (x + y) * Math.sin(0.46) * pitch * zoom - z * zoom;
+      return { x: sx, y: sy };
+    }
+
+    // Renderizador Principal do Frame (1 a 180)
+    function renderSceneFrame(frameIndex) {
+      const frame = Math.max(1, Math.min(TOTAL_FRAMES, Math.round(frameIndex)));
+
+      // Se USE_IMAGE_SEQUENCE = true e o frame .webp estiver carregado, desenha o frame real
+      if (USE_IMAGE_SEQUENCE && loadedFrames[frame - 1] && loadedFrames[frame - 1].complete && loadedFrames[frame - 1].naturalWidth > 0) {
+        ctx.clearRect(0, 0, cw, ch);
+        ctx.drawImage(loadedFrames[frame - 1], 0, 0, cw, ch);
+        updateHUDAndOverlays(frame);
+        return;
+      }
+
+      // Caso contrário, executa o Motor 3D Isométrico Procedural Apple-Grade
+      ctx.fillStyle = '#050507';
+      ctx.fillRect(0, 0, cw, ch);
+
+      // Cálculo de parâmetros de câmera por estágio
+      // Estágio 1: 1..60 | Estágio 2: 61..122 | Estágio 3: 123..180
+      const pStage2 = Math.max(0, Math.min(1, (frame - 60) / 62));
+      const pStage3 = Math.max(0, Math.min(1, (frame - 122) / 58));
+
+      const zoom = 1 + Math.sin(pStage2 * Math.PI) * 0.28 + pStage3 * 0.18;
+      const pitch = 0.85 - pStage2 * 0.15 + pStage3 * 0.1;
+
+      // 1. Malha Urbana Isométrica 3D (Ruas e Quadras do Bairro)
+      const gridRange = 7;
+      const step = Math.min(cw, ch) * 0.085;
+      ctx.lineWidth = 1;
+
+      for (let i = -gridRange; i <= gridRange; i++) {
+        const p1 = isoProject(i * step, -gridRange * step, 0, zoom, pitch);
+        const p2 = isoProject(i * step, gridRange * step, 0, zoom, pitch);
+        ctx.strokeStyle = pStage3 > 0.2 ? 'rgba(16, 185, 129, 0.13)' : 'rgba(255, 255, 255, 0.06)';
+        ctx.beginPath();
+        ctx.moveTo(p1.x, p1.y);
+        ctx.lineTo(p2.x, p2.y);
+        ctx.stroke();
+
+        const q1 = isoProject(-gridRange * step, i * step, 0, zoom, pitch);
+        const q2 = isoProject(gridRange * step, i * step, 0, zoom, pitch);
+        ctx.beginPath();
+        ctx.moveTo(q1.x, q1.y);
+        ctx.lineTo(q2.x, q2.y);
+        ctx.stroke();
+      }
+
+      // 2. Onda de Choque de Georreferenciamento EXIF GPS (Estágio 2: Frames 61 a 122)
+      const centerBase = isoProject(0, 0, 0, zoom, pitch);
+      if (frame >= 61 && frame <= 135) {
+        const waveProgress = ((frame - 61) % 32) / 32;
+        const maxRadius = Math.min(cw, ch) * 0.48 * zoom;
+        const radius = waveProgress * maxRadius;
+
+        ctx.save();
+        ctx.strokeStyle = `rgba(6, 182, 212, ${1 - waveProgress})`;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.ellipse(centerBase.x, centerBase.y, radius, radius * 0.55, 0, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Segunda onda harmônica EXIF
+        const wave2 = ((frame - 45) % 32) / 32;
+        ctx.strokeStyle = `rgba(16, 185, 129, ${(1 - wave2) * 0.7})`;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.ellipse(centerBase.x, centerBase.y, wave2 * maxRadius, wave2 * maxRadius * 0.55, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Coordenadas dos Concorrentes no Bairro
+      const competitors = [
+        { x: -2.4 * step, y: -1.6 * step, label: "Concorrente A" },
+        { x: 2.5 * step, y: -1.8 * step, label: "Concorrente B" },
+        { x: 1.9 * step, y: 2.3 * step, label: "Concorrente C" }
+      ];
+
+      // 3. Desenho das Partículas (Clientes Locais)
+      // Estágio 1: Vermelhas indo para os concorrentes
+      // Estágio 3: Verde-Esmeralda convergindo para a sua empresa no centro
+      particles.forEach((pt) => {
+        pt.progress = (pt.progress + pt.speed) % 1;
+        const t = pt.progress;
+
+        const comp = competitors[pt.lane];
+        const spawnX = (pt.lane === 0 ? -4.5 : pt.lane === 1 ? 4.5 : -3.5) * step;
+        const spawnY = (pt.lane === 0 ? 3.5 : pt.lane === 1 ? 3.2 : -4.2) * step;
+
+        // Interpolação do destino: de Concorrente (Estágio 1/2) para Empresa Central (Estágio 3)
+        const targetX = comp.x * (1 - pStage3) + 0 * pStage3;
+        const targetY = comp.y * (1 - pStage3) + 0 * pStage3;
+
+        const curX = spawnX + (targetX - spawnX) * t + Math.sin(t * Math.PI) * pt.offset;
+        const curY = spawnY + (targetY - spawnY) * t + Math.cos(t * Math.PI) * pt.offset;
+        const pos = isoProject(curX, curY, 4, zoom, pitch);
+
+        ctx.beginPath();
+        if (pStage3 > 0.35) {
+          ctx.fillStyle = '#10b981';
+          ctx.shadowColor = '#10b981';
+        } else if (pStage2 > 0.3) {
+          ctx.fillStyle = '#06b6d4';
+          ctx.shadowColor = '#06b6d4';
+        } else {
+          ctx.fillStyle = '#ef4444';
+          ctx.shadowColor = '#ef4444';
+        }
+        ctx.shadowBlur = 12;
+        ctx.arc(pos.x, pos.y, 3.5 * zoom, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.shadowBlur = 0;
+      });
+
+      // 4. Desenho dos Pinos dos Concorrentes
+      competitors.forEach((comp) => {
+        const cPos = isoProject(comp.x, comp.y, 18 * (1 - pStage3 * 0.5), zoom, pitch);
+        ctx.fillStyle = pStage3 > 0.5 ? 'rgba(113, 113, 122, 0.45)' : 'rgba(239, 68, 68, 0.85)';
+        ctx.beginPath();
+        ctx.arc(cPos.x, cPos.y, 7 * zoom, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.font = `600 ${Math.round(11 * zoom)}px "JetBrains Mono", monospace`;
+        ctx.fillStyle = pStage3 > 0.5 ? 'rgba(161, 161, 170, 0.5)' : 'rgba(252, 165, 165, 0.9)';
+        ctx.textAlign = 'center';
+        ctx.fillText(comp.label, cPos.x, cPos.y - 14 * zoom);
+      });
+
+      // 5. Pino Central da Sua Empresa (Invisível no Estágio 1 -> Elevação 3D Top #1 no Estágio 3)
+      const elevation3D = pStage3 * 65 + pStage2 * 15;
+      const pinTop = isoProject(0, 0, elevation3D, zoom, pitch);
+
+      // Pilar de Luz 3D sob o Pino
+      const gradPillar = ctx.createLinearGradient(centerBase.x, centerBase.y, pinTop.x, pinTop.y);
+      if (pStage3 > 0.2) {
+        gradPillar.addColorStop(0, 'rgba(16, 185, 129, 0.05)');
+        gradPillar.addColorStop(1, 'rgba(16, 185, 129, 0.9)');
+      } else {
+        gradPillar.addColorStop(0, 'rgba(255, 255, 255, 0.02)');
+        gradPillar.addColorStop(1, 'rgba(255, 255, 255, 0.25)');
+      }
+      ctx.strokeStyle = gradPillar;
+      ctx.lineWidth = (6 + pStage3 * 8) * zoom;
+      ctx.beginPath();
+      ctx.moveTo(centerBase.x, centerBase.y);
+      ctx.lineTo(pinTop.x, pinTop.y);
+      ctx.stroke();
+
+      // Esfera Principal do Pino da Sua Empresa
+      ctx.save();
+      ctx.beginPath();
+      const pinRadius = (10 + pStage3 * 8) * zoom;
+      ctx.fillStyle = pStage3 > 0.25 ? '#10b981' : (pStage2 > 0.2 ? '#06b6d4' : '#52525b');
+      ctx.shadowColor = pStage3 > 0.25 ? '#10b981' : '#06b6d4';
+      ctx.shadowBlur = pStage3 > 0.25 ? 30 : 8;
+      ctx.arc(pinTop.x, pinTop.y, pinRadius, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      // Rótulo Flutuante do Pino da Empresa
+      ctx.font = `700 ${Math.round(13 * zoom)}px "Plus Jakarta Sans", sans-serif`;
+      ctx.textAlign = 'center';
+      if (pStage3 > 0.3) {
+        ctx.fillStyle = '#34d399';
+        ctx.fillText('★ SUA EMPRESA — TOP #1 GOOGLE MAPS', pinTop.x, pinTop.y - 22 * zoom);
+      } else if (pStage2 > 0.2) {
+        ctx.fillStyle = '#67e8f9';
+        ctx.fillText('⚡ CALIBRANDO EXIF GPS & UTMs...', pinTop.x, pinTop.y - 20 * zoom);
+      } else {
+        ctx.fillStyle = 'rgba(161, 161, 170, 0.65)';
+        ctx.fillText('SUA EMPRESA (PINO INVISÍVEL)', pinTop.x, pinTop.y - 18 * zoom);
+      }
+
+      updateHUDAndOverlays(frame);
+    }
+
+    // Atualiza os textos do HUD, Contador de Perdas e Overlays conforme o Frame (001 a 180)
+    function updateHUDAndOverlays(frame) {
+      const paddedFrame = String(frame).padStart(3, '0');
+      document.getElementById('hud-frame-counter').textContent = `FRAME ${paddedFrame} / 180`;
+      document.getElementById('scrolly-progress-bar').style.width = `${(frame / TOTAL_FRAMES) * 100}%`;
+
+      const s1 = document.getElementById('stage-1-overlay');
+      const s2 = document.getElementById('stage-2-overlay');
+      const s3 = document.getElementById('stage-3-overlay');
+      const badge = document.getElementById('hud-stage-badge');
+      const lossValue = document.getElementById('hud-loss-value');
+      const lossSub = document.getElementById('hud-loss-sub');
+
+      if (frame <= 60) {
+        // Estágio 1
+        s1.style.opacity = '1';
+        s2.style.opacity = '0';
+        s3.style.opacity = '0';
+        badge.textContent = 'Estágio 1: Invisibilidade (001–060)';
+        badge.className = 'hidden sm:inline-block px-2.5 py-0.5 rounded-md text-[11px] font-mono uppercase bg-red-500/20 text-red-400 border border-red-500/30';
+        const currentLoss = 14 + Math.floor(frame * 0.45);
+        lossSub.textContent = 'Clientes que preferiram o concorrente agora:';
+        lossValue.textContent = `+${currentLoss}`;
+        lossValue.className = 'font-mono font-extrabold text-2xl sm:text-3xl text-red-500 bg-red-500/10 px-3 py-1 rounded-xl border border-red-500/20';
+      } else if (frame <= 122) {
+        // Estágio 2
+        s1.style.opacity = '0';
+        s2.style.opacity = '1';
+        s2.style.transform = 'translateY(0)';
+        s3.style.opacity = '0';
+        badge.textContent = 'Estágio 2: Onda EXIF GPS (061–122)';
+        badge.className = 'hidden sm:inline-block px-2.5 py-0.5 rounded-md text-[11px] font-mono uppercase bg-cyan-500/20 text-cyan-300 border border-cyan-500/30';
+        lossSub.textContent = 'Auditando os 3 Gargalos Ocultos no Raio:';
+        lossValue.textContent = `EXIF`;
+        lossValue.className = 'font-mono font-extrabold text-2xl sm:text-3xl text-cyan-400 bg-cyan-500/10 px-3 py-1 rounded-xl border border-cyan-500/20';
+      } else {
+        // Estágio 3
+        s1.style.opacity = '0';
+        s2.style.opacity = '0';
+        s3.style.opacity = '1';
+        s3.style.transform = 'translateY(0)';
+        badge.textContent = 'Estágio 3: Top #1 Google Maps (123–180)';
+        badge.className = 'hidden sm:inline-block px-2.5 py-0.5 rounded-md text-[11px] font-mono uppercase bg-emerald-500/20 text-emerald-300 border border-emerald-500/30';
+        const capturedRoutes = 18 + Math.floor((frame - 122) * 1.1);
+        lossSub.textContent = 'Rotas GPS & Chamadas Capturadas p/ Você:';
+        lossValue.textContent = `+${capturedRoutes}`;
+        lossValue.className = 'font-mono font-extrabold text-2xl sm:text-3xl text-emerald-400 bg-emerald-500/10 px-3 py-1 rounded-xl border border-emerald-500/30';
+      }
+    }
+
+    // Inicialização GSAP ScrollTrigger (Pin: true, Scrub: 0.4, 180 Frames)
+    gsap.registerPlugin(ScrollTrigger);
+    const playhead = { frame: 1 };
+
+    gsap.to(playhead, {
+      frame: TOTAL_FRAMES,
+      snap: "frame",
+      ease: "none",
+      scrollTrigger: {
+        trigger: "#scrolly-engine",
+        pin: true,
+        start: "top top",
+        end: "+=3200", // Distância de rolagem imersiva ideal tanto no Desktop quanto no Mobile
+        scrub: 0.4
+      },
+      onUpdate: () => renderSceneFrame(playhead.frame)
+    });
+
+    // Loop leve para manter as partículas vivas mesmo quando o usuário para o scroll para observar
+    function tickerLoop() {
+      renderSceneFrame(playhead.frame);
+      requestAnimationFrame(tickerLoop);
+    }
+
+    // Inicializa Calculadora e Loop Gráfico
+    updateLossCalculator();
+    requestAnimationFrame(tickerLoop);
+  </script>
+</body>
+</html>

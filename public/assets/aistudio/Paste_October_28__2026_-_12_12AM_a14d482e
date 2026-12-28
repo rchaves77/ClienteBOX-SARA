@@ -1,0 +1,719 @@
+A pasta public serve arquivos estáticos direto na raiz do domínio (clientebox.com.br/).   Logo Oficial: Garanta que o seu arquivo de logo esteja salvo exatamente como public/logo.png. Assim, qualquer <img src="/logo.png" /> no React vai carregá-lo imediatamente.   Sequência 3D (Opcional): Se no futuro você quiser usar os 180 frames renderizados em .webp, basta criar a pasta public/frames/ e colocar frame_0001.webp até frame_0180.webp lá dentro.   Passo 2: O que adicionar no seu index.htmlMantenha o seu index.html exatamente como está, apenas adicionando os scripts do GSAP + ScrollTrigger antes de fechar o </head> para que o componente React possa usá-los sem você precisar mexer no package.json:   HTML<!doctype html>
+<html lang="pt-BR" class="dark scroll-smooth">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ClienteBox - Gestão & Relatórios de SEO Local</title>
+    <meta name="description" content="Plataforma de gestão, inteligência competitiva e gerador de relatórios executivos para Google Maps e Google Meu Negócio." />
+    <meta property="og:title" content="ClienteBox - Gestão & Relatórios de SEO Local" />
+    <meta property="og:description" content="Plataforma de gestão, inteligência competitiva e gerador de relatórios executivos para Google Maps e Google Meu Negócio." />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    
+    <!-- Google Fonts: Sora, Plus Jakarta Sans, Inter e JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Sora:wght@400;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- GSAP & ScrollTrigger para o Motor 3D de 180 Frames -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+  </head>
+  <body class="bg-[#050507] text-slate-100 font-sans antialiased selection:bg-[#10b981] selection:text-black min-h-screen">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
+Passo 3: Onde inserir o novo site dentro da pasta src/Clique na setinha > ao lado da pasta src no seu GitHub. Você verá o arquivo App.tsx (e possivelmente uma subpasta components/ ou pages/).   Para não misturar o código da Landing Page Apple 3D com a lógica da sua Área Restrita / Gestão de Relatórios, a forma mais limpa e profissional é criar um componente dedicado:Dentro da pasta src/, crie um arquivo chamado LandingPage2026.tsx.   Cole nele o código React/TypeScript completo abaixo (já convertido para .tsx, com useEffect, useRef para o Canvas 3D de 180 frames, Calculadora Interativa, Card Verificado sem botão de alterar foto, Modal de 10 campos e um botão onOpenLogin que chama a sua Área Restrita original):TypeScript// Arquivo: src/LandingPage2026.tsx
+import React, { useEffect, useRef, useState } from 'react';
+
+interface LandingPageProps {
+  onOpenAdmin?: () => void; // Conecta direto com a tela de Login/Gestão do seu App.tsx
+}
+
+declare global {
+  interface Window {
+    gsap: any;
+    ScrollTrigger: any;
+  }
+}
+
+const NICHES = [
+  { name: "Advogados / Advocacia & Direito", demand: 190 },
+  { name: "Agentes Imobiliários / Corretores", demand: 175 },
+  { name: "Agrônomos / Engenharia Agronômica", demand: 120 },
+  { name: "Arquitetos / Arquitetura & Urbanismo", demand: 145 },
+  { name: "Assistentes Sociais", demand: 110 },
+  { name: "Auto Peças & Oficinas Mecânicas", demand: 310 },
+  { name: "Barbearias & Salões de Beleza", demand: 290 },
+  { name: "Biólogos / Biotecnologia", demand: 105 },
+  { name: "Biomedicina & Análises Clínicas", demand: 210 },
+  { name: "Contadores / Contabilidade & Fiscal", demand: 165 },
+  { name: "Corretores de Seguros", demand: 150 },
+  { name: "Dentistas / Odontologia & Ortodontia", demand: 280 },
+  { name: "Designers / Agências de Design", demand: 135 },
+  { name: "Economistas / Consultoria Financeira", demand: 140 },
+  { name: "Educadores Físicos / Academias & Personal", demand: 260 },
+  { name: "Enfermeiros / Cuidados de Saúde", demand: 170 },
+  { name: "Engenheiros Civis / Engenharia & Obras", demand: 160 },
+  { name: "Engenheiros Eletricistas", demand: 155 },
+  { name: "Estética & Cosmetologia", demand: 275 },
+  { name: "Farmacêuticos / Farmácias", demand: 340 },
+  { name: "Fisioterapeutas / Fisioterapia & Pilates", demand: 230 },
+  { name: "Fonoaudiólogos / Fonoaudiologia", demand: 165 },
+  { name: "Fotógrafos / Estúdios Fotográficos", demand: 150 },
+  { name: "Gastronomia / Restaurantes & Bares", demand: 420 },
+  { name: "Geólogos / Geologia", demand: 100 },
+  { name: "Médicos / Clínicas Médicas & Especiais", demand: 320 },
+  { name: "Nutricionistas / Nutrição & Dieta", demand: 215 },
+  { name: "Oftalmologistas / Óticas", demand: 270 },
+  { name: "Outros Serviços / Comércio Local", demand: 240 },
+  { name: "Pediatras / Pediatria", demand: 250 },
+  { name: "Periodontistas", demand: 195 },
+  { name: "Personal Trainers / Consultoria Esportiva", demand: 200 },
+  { name: "Podólogos / Podologia", demand: 185 },
+  { name: "Psicanalistas", demand: 175 },
+  { name: "Psicólogos / Psicologia & Terapia", demand: 245 },
+  { name: "Psiquiatras / Saúde Mental", demand: 235 },
+  { name: "Publicitários / Marketing & Mídia", demand: 145 },
+  { name: "Radiologistas", demand: 190 },
+  { name: "Terapeutas Holísticos / Massoterapia", demand: 180 },
+  { name: "Terapeutas Ocupacionais", demand: 170 },
+  { name: "Tradutores & Intérpretes", demand: 115 },
+  { name: "Veterinários / Clínicas Pet & Petshops", demand: 310 }
+];
+
+const WHATSAPP_NUMBER = "5568981034408";
+const USE_IMAGE_SEQUENCE = false; // Mude para true se adicionar /public/frames/frame_0001.webp a 0180.webp
+const TOTAL_FRAMES = 180;
+
+export default function LandingPage2026({ onOpenAdmin }: LandingPageProps) {
+  const scrollySectionRef = useRef<HTMLElement | null>(null);
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+
+  // Estados do HUD 3D (180 frames)
+  const [currentFrame, setCurrentFrame] = useState<number>(1);
+  const [logoError, setLogoError] = useState<boolean>(false);
+  const [isBriefingOpen, setIsBriefingOpen] = useState<boolean>(false);
+  const [lightMode, setLightMode] = useState<boolean>(false);
+  const [fontScale, setFontScale] = useState<number>(100);
+
+  // Estados da Calculadora Interativa (#diagnostico)
+  const [companyName, setCompanyName] = useState<string>("");
+  const [city, setCity] = useState<string>("Rio Branco - AC");
+  const [selectedNicheIndex, setSelectedNicheIndex] = useState<number>(11); // Odontologia padrão
+  const [reviews, setReviews] = useState<number>(18);
+  const [ticket, setTicket] = useState<number>(350);
+
+  // Estados do Modal de Briefing Oficial (10 Campos)
+  const [bf, setBf] = useState({
+    c1: "", c2: "", c3: "", c4: "",
+    c5: "Atendimento Presencial Físico (Na Sede)",
+    c6: "", c7: "", c8: "", c9: "", c10: ""
+  });
+
+  // Cálculos em tempo real da Calculadora de Perdas
+  const currentNiche = NICHES[selectedNicheIndex] || NICHES[11];
+  const authorityFactor = Math.max(0.18, 1 - reviews / 240);
+  const lostRoutes = Math.max(12, Math.round(currentNiche.demand * authorityFactor * 0.58));
+  const lostLeads = Math.max(4, Math.round(lostRoutes * 0.33));
+  const lostClients = Math.max(2, Math.round(lostLeads * 0.35));
+  const lostMonthlyRevenue = lostClients * ticket;
+  const lostAnnualRevenue = lostMonthlyRevenue * 12;
+  const visibilityScore = Math.min(94, Math.max(14, Math.round(100 - authorityFactor * 78)));
+  const clientsToBreakEven = Math.max(1, Math.ceil(700 / ticket));
+
+  const diagnosticWhatsAppUrl = () => {
+    const text = [
+      `Olá Rômulo! Fiz o Auto-Diagnóstico de Perdas na *ClienteBox*:`,
+      `• *Empresa:* ${companyName || "Minha Empresa"} (${city})`,
+      `• *Nicho:* ${currentNiche.name}`,
+      `• *Avaliações Atuais:* ${reviews} reviews`,
+      `• *Ticket Médio:* R$ ${ticket}`,
+      `• *Rotas Waze/Maps Perdidas:* ${lostRoutes}/mês`,
+      `• *Faturamento Desviado:* ${lostMonthlyRevenue.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}/mês`,
+      `Quero destravar meu perfil e assumir o Top #1 do Google Maps!`
+    ].join("\n");
+    return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`;
+  };
+
+  const handleBriefingSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const msg = [
+      "📋 *FICHA OFICIAL DE BRIEFING - CLIENTEBOX*",
+      "-----------------------------------------",
+      `*1. Nome Oficial no Google:* ${bf.c1}`,
+      `*2. Responsável e Cargo:* ${bf.c2}`,
+      `*3. WhatsApp de Atendimento:* ${bf.c3}`,
+      `*4. Ramo / Categoria Principal:* ${bf.c4}`,
+      `*5. Tipo de Atendimento:* ${bf.c5}`,
+      `*6. Endereço e Referência:* ${bf.c6 || "Não informado"}`,
+      `*7. Horário de Funcionamento:* ${bf.c7 || "Não informado"}`,
+      `*8. Site / Instagram / Cardápio:* ${bf.c8 || "Não informado"}`,
+      `*9. Serviços que Mais Deseja Vender:* ${bf.c9}`,
+      `*10. Diferenciais da Empresa:* ${bf.c10 || "Não informado"}`,
+      "-----------------------------------------",
+      "Solicito início do alinhamento de SEO Local e blindagem no Google Maps."
+    ].join("\n");
+    window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`, "_blank");
+    setIsBriefingOpen(false);
+  };
+
+  // Motor Frame a Frame no Scroll (GSAP ScrollTrigger + HTML5 Canvas)
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    const section = scrollySectionRef.current;
+    if (!canvas || !section) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    let animationFrameId: number;
+    const playhead = { frame: 1 };
+
+    // Preload se USE_IMAGE_SEQUENCE = true
+    const loadedImages: HTMLImageElement[] = [];
+    if (USE_IMAGE_SEQUENCE) {
+      for (let i = 1; i <= TOTAL_FRAMES; i++) {
+        const img = new Image();
+        img.src = `/frames/frame_${String(i).padStart(4, "0")}.webp`;
+        loadedImages.push(img);
+      }
+    }
+
+    const particles = Array.from({ length: 45 }, (_, i) => ({
+      progress: i / 45,
+      speed: 0.0035 + (i % 5) * 0.0008,
+      lane: i % 3,
+      offset: Math.sin(i * 12.3) * 28
+    }));
+
+    const resize = () => {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = window.innerWidth * dpr;
+      canvas.height = window.innerHeight * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
+    resize();
+    window.addEventListener("resize", resize);
+
+    const isoProject = (x: number, y: number, z: number, zoom: number, pitch: number, cw: number, ch: number) => ({
+      x: cw / 2 + (x - y) * Math.cos(0.46) * zoom,
+      y: ch / 2 + (x + y) * Math.sin(0.46) * pitch * zoom - z * zoom
+    });
+
+    const render = () => {
+      const cw = window.innerWidth;
+      const ch = window.innerHeight;
+      const frame = Math.max(1, Math.min(TOTAL_FRAMES, Math.round(playhead.frame)));
+
+      if (USE_IMAGE_SEQUENCE && loadedImages[frame - 1]?.complete && loadedImages[frame - 1]?.naturalWidth > 0) {
+        ctx.clearRect(0, 0, cw, ch);
+        ctx.drawImage(loadedImages[frame - 1], 0, 0, cw, ch);
+      } else {
+        ctx.fillStyle = "#050507";
+        ctx.fillRect(0, 0, cw, ch);
+
+        const pStage2 = Math.max(0, Math.min(1, (frame - 60) / 62));
+        const pStage3 = Math.max(0, Math.min(1, (frame - 122) / 58));
+        const zoom = 1 + Math.sin(pStage2 * Math.PI) * 0.28 + pStage3 * 0.18;
+        const pitch = 0.85 - pStage2 * 0.15 + pStage3 * 0.1;
+
+        const gridRange = 7;
+        const step = Math.min(cw, ch) * 0.085;
+        ctx.lineWidth = 1;
+
+        for (let i = -gridRange; i <= gridRange; i++) {
+          const p1 = isoProject(i * step, -gridRange * step, 0, zoom, pitch, cw, ch);
+          const p2 = isoProject(i * step, gridRange * step, 0, zoom, pitch, cw, ch);
+          ctx.strokeStyle = pStage3 > 0.2 ? "rgba(16, 185, 129, 0.14)" : "rgba(255, 255, 255, 0.06)";
+          ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.stroke();
+
+          const q1 = isoProject(-gridRange * step, i * step, 0, zoom, pitch, cw, ch);
+          const q2 = isoProject(gridRange * step, i * step, 0, zoom, pitch, cw, ch);
+          ctx.beginPath(); ctx.moveTo(q1.x, q1.y); ctx.lineTo(q2.x, q2.y); ctx.stroke();
+        }
+
+        const centerBase = isoProject(0, 0, 0, zoom, pitch, cw, ch);
+
+        // Onda de Choque EXIF GPS (Frames 061 a 122)
+        if (frame >= 61 && frame <= 135) {
+          const waveProgress = ((frame - 61) % 32) / 32;
+          const maxRadius = Math.min(cw, ch) * 0.48 * zoom;
+          const radius = waveProgress * maxRadius;
+          ctx.save();
+          ctx.strokeStyle = `rgba(6, 182, 212, ${1 - waveProgress})`;
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.ellipse(centerBase.x, centerBase.y, radius, radius * 0.55, 0, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        const competitors = [
+          { x: -2.4 * step, y: -1.6 * step, label: "Concorrente A" },
+          { x: 2.5 * step, y: -1.8 * step, label: "Concorrente B" },
+          { x: 1.9 * step, y: 2.3 * step, label: "Concorrente C" }
+        ];
+
+        // Partículas de Clientes Locais
+        particles.forEach((pt) => {
+          pt.progress = (pt.progress + pt.speed) % 1;
+          const t = pt.progress;
+          const comp = competitors[pt.lane];
+          const spawnX = (pt.lane === 0 ? -4.5 : pt.lane === 1 ? 4.5 : -3.5) * step;
+          const spawnY = (pt.lane === 0 ? 3.5 : pt.lane === 1 ? 3.2 : -4.2) * step;
+
+          const targetX = comp.x * (1 - pStage3);
+          const targetY = comp.y * (1 - pStage3);
+
+          const curX = spawnX + (targetX - spawnX) * t + Math.sin(t * Math.PI) * pt.offset;
+          const curY = spawnY + (targetY - spawnY) * t + Math.cos(t * Math.PI) * pt.offset;
+          const pos = isoProject(curX, curY, 4, zoom, pitch, cw, ch);
+
+          ctx.beginPath();
+          ctx.fillStyle = pStage3 > 0.35 ? "#10b981" : pStage2 > 0.3 ? "#06b6d4" : "#ef4444";
+          ctx.arc(pos.x, pos.y, 3.5 * zoom, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        competitors.forEach((comp) => {
+          const cPos = isoProject(comp.x, comp.y, 16 * (1 - pStage3 * 0.5), zoom, pitch, cw, ch);
+          ctx.fillStyle = pStage3 > 0.5 ? "rgba(113, 113, 122, 0.45)" : "rgba(239, 68, 68, 0.85)";
+          ctx.beginPath(); ctx.arc(cPos.x, cPos.y, 7 * zoom, 0, Math.PI * 2); ctx.fill();
+          ctx.font = `600 ${Math.round(11 * zoom)}px "JetBrains Mono", monospace`;
+          ctx.fillStyle = pStage3 > 0.5 ? "rgba(161, 161, 170, 0.5)" : "rgba(252, 165, 165, 0.9)";
+          ctx.textAlign = "center";
+          ctx.fillText(comp.label, cPos.x, cPos.y - 14 * zoom);
+        });
+
+        // Pino da Empresa (Sobe em 3D no Estágio 3: Frames 123 a 180)
+        const elevation3D = pStage3 * 65 + pStage2 * 15;
+        const pinTop = isoProject(0, 0, elevation3D, zoom, pitch, cw, ch);
+
+        ctx.strokeStyle = pStage3 > 0.2 ? "rgba(16, 185, 129, 0.85)" : "rgba(255, 255, 255, 0.2)";
+        ctx.lineWidth = (6 + pStage3 * 8) * zoom;
+        ctx.beginPath(); ctx.moveTo(centerBase.x, centerBase.y); ctx.lineTo(pinTop.x, pinTop.y); ctx.stroke();
+
+        ctx.beginPath();
+        ctx.fillStyle = pStage3 > 0.25 ? "#10b981" : pStage2 > 0.2 ? "#06b6d4" : "#52525b";
+        ctx.arc(pinTop.x, pinTop.y, (10 + pStage3 * 8) * zoom, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.font = `700 ${Math.round(13 * zoom)}px "Plus Jakarta Sans", sans-serif`;
+        ctx.textAlign = "center";
+        ctx.fillStyle = pStage3 > 0.3 ? "#34d399" : pStage2 > 0.2 ? "#67e8f9" : "rgba(161, 161, 170, 0.7)";
+        ctx.fillText(
+          pStage3 > 0.3 ? "★ SUA EMPRESA — TOP #1 GOOGLE MAPS" : pStage2 > 0.2 ? "⚡ DISPARO DE ONDA EXIF GPS..." : "SUA EMPRESA (PINO INVISÍVEL)",
+          pinTop.x,
+          pinTop.y - 22 * zoom
+        );
+      }
+
+      animationFrameId = requestAnimationFrame(render);
+    };
+
+    animationFrameId = requestAnimationFrame(render);
+
+    // Configura GSAP ScrollTrigger se disponível no window
+    let stInstance: any;
+    if (window.gsap && window.ScrollTrigger) {
+      window.gsap.registerPlugin(window.ScrollTrigger);
+      stInstance = window.gsap.to(playhead, {
+        frame: TOTAL_FRAMES,
+        snap: "frame",
+        ease: "none",
+        scrollTrigger: {
+          trigger: section,
+          pin: true,
+          start: "top top",
+          end: "+=3000",
+          scrub: 0.4
+        },
+        onUpdate: () => setCurrentFrame(Math.round(playhead.frame))
+      });
+    }
+
+    return () => {
+      window.removeEventListener("resize", resize);
+      cancelAnimationFrame(animationFrameId);
+      if (stInstance?.scrollTrigger) stInstance.scrollTrigger.kill();
+    };
+  }, []);
+
+  return (
+    <div
+      style={{ fontSize: `${fontScale}%` }}
+      className={`${lightMode ? "bg-[#f5f5f7] text-[#1d1d1f]" : "bg-[#050507] text-[#f5f5f7]"} min-h-screen transition-colors duration-300`}
+    >
+      {/* BARRA DE NAVEGAÇÃO COM LOGO OFICIAL (/logo.png) + FALLBACK INTELIGENTE */}
+      <header className="fixed top-0 left-0 right-0 z-50 backdrop-blur-xl bg-black/70 border-b border-white/10">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-20 flex items-center justify-between gap-4">
+          <a href="#inicio" className="flex items-center gap-3">
+            <div className="w-11 h-11 rounded-xl bg-emerald-500/15 border border-white/15 flex items-center justify-center overflow-hidden">
+              {!logoError ? (
+                <img
+                  src="/logo.png"
+                  alt="ClienteBox Logo Oficial"
+                  className="w-full h-full object-contain p-1"
+                  onError={() => setLogoError(true)}
+                />
+              ) : (
+                <span className="font-extrabold text-emerald-400 text-lg">CB</span>
+              )}
+            </div>
+            <div>
+              <span className="font-bold text-lg tracking-tight text-white block leading-none">ClienteBox</span>
+              <span className="text-[11px] text-zinc-400 uppercase tracking-wider">Gestão & Inteligência Local</span>
+            </div>
+          </a>
+
+          <nav className="hidden lg:flex items-center gap-7 text-sm font-medium text-zinc-300">
+            <a href="#inicio" className="hover:text-emerald-400 transition">Início</a>
+            <a href="#scrolly-engine" className="hover:text-emerald-400 transition">Simulador 3D</a>
+            <a href="#diagnostico" className="hover:text-emerald-400 transition">Diagnóstico de Perdas</a>
+            <a href="#metodo" className="hover:text-emerald-400 transition">Serviços</a>
+            <button onClick={() => setIsBriefingOpen(true)} className="hover:text-emerald-400 transition">Briefing (10 Campos)</button>
+          </nav>
+
+          <div className="flex items-center gap-2">
+            <div className="hidden sm:flex items-center bg-white/5 border border-white/10 rounded-lg p-1 text-xs font-mono text-zinc-300">
+              <button onClick={() => setFontScale((s) => Math.max(85, s - 5))} className="px-2 py-1 hover:bg-white/10 rounded">A-</button>
+              <button onClick={() => setFontScale(100)} className="px-2 py-1 text-zinc-400">{fontScale}%</button>
+              <button onClick={() => setFontScale((s) => Math.min(120, s + 5))} className="px-2 py-1 hover:bg-white/10 rounded">A+</button>
+            </div>
+
+            <button
+              onClick={() => setLightMode(!lightMode)}
+              className="px-3 py-2 rounded-xl bg-white/5 border border-white/10 text-xs font-medium text-zinc-200 hover:bg-white/10"
+            >
+              {lightMode ? "🌙 Escuro" : "☀️ Tema Claro"}
+            </button>
+
+            <button
+              onClick={onOpenAdmin}
+              className="px-4 py-2 rounded-xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-xs sm:text-sm font-semibold hover:bg-emerald-500/30 transition"
+            >
+              🔒 Área Restrita / Login
+            </button>
+          </div>
+        </div>
+      </header>
+
+      {/* HERO APPLE PRO */}
+      <section id="inicio" className="pt-32 pb-20 px-4 text-center max-w-5xl mx-auto">
+        <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs font-mono uppercase mb-6">
+          ● Acelerador de Presença Local & Google Business Profile
+        </div>
+        <p className="text-xs font-mono uppercase tracking-[0.25em] text-zinc-400 mb-3">
+          DESTRAVAMENTO DE ROTAS & LIGAÇÕES NO GOOGLE MAPS
+        </p>
+        <h1 className="text-4xl sm:text-6xl lg:text-7xl font-extrabold tracking-tight leading-[1.06] mb-6 bg-gradient-to-b from-white to-zinc-400 bg-clip-text text-transparent">
+          Enquanto o seu pino está invisível, o seu concorrente recebe a rota.
+        </h1>
+        <p className="text-zinc-400 text-base sm:text-xl max-w-3xl mx-auto mb-10">
+          Auditamos, reestruturamos e otimizamos o perfil de negócios da sua empresa no Google para converter buscas imediatas de clientes locais em rotas GPS no Waze/Maps e chamadas no WhatsApp.
+        </p>
+        <div className="flex flex-col sm:flex-row justify-center gap-4">
+          <button
+            onClick={() => setIsBriefingOpen(true)}
+            className="px-8 py-4 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-black font-bold text-base shadow-[0_0_40px_rgba(16,185,129,0.4)] transition"
+          >
+            📋 Preencher Briefing do Meu Negócio
+          </button>
+          <a
+            href="#diagnostico"
+            className="px-8 py-4 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/15 font-semibold text-base transition"
+          >
+            Auto-Diagnóstico de Perdas
+          </a>
+        </div>
+      </section>
+
+      {/* 1. MOTOR FRAME A FRAME NO SCROLL (180 FRAMES) */}
+      <section ref={scrollySectionRef} id="scrolly-engine" className="relative w-full h-screen overflow-hidden bg-[#050507] border-y border-white/10">
+        <canvas ref={canvasRef} className="absolute inset-0 w-full h-full block" />
+
+        {/* HUD Superior */}
+        <div className="absolute top-24 left-4 right-4 sm:left-8 sm:right-8 z-20 flex flex-wrap items-center justify-between gap-4 pointer-events-none">
+          <div className="backdrop-blur-xl bg-black/70 px-4 py-2.5 rounded-2xl border border-white/15 font-mono text-xs sm:text-sm">
+            <span className="text-zinc-400">ENGINE: </span>
+            <span className="text-white font-bold">FRAME {String(currentFrame).padStart(3, "0")} / 180</span>
+          </div>
+
+          <div className="backdrop-blur-xl bg-black/70 px-4 py-2.5 rounded-2xl border border-red-500/30 flex items-center gap-3">
+            <div className="text-right">
+              <div className="text-[10px] font-mono uppercase text-zinc-400">ESTIMATIVA DE PERDAS EM TEMPO REAL NO RAIO LOCAL:</div>
+              <div className="text-xs font-semibold text-zinc-200">
+                {currentFrame <= 122 ? "Clientes que preferiram o concorrente agora:" : "Rotas Waze/Maps invertidas para você:"}
+              </div>
+            </div>
+            <div className={`font-mono font-extrabold text-2xl px-3 py-1 rounded-xl ${currentFrame <= 122 ? "text-red-400 bg-red-500/15" : "text-emerald-400 bg-emerald-500/15"}`}>
+              +{currentFrame <= 60 ? 14 + Math.floor(currentFrame * 0.4) : currentFrame <= 122 ? 38 : 18 + Math.floor((currentFrame - 122) * 1.1)}
+            </div>
+          </div>
+        </div>
+
+        {/* Estágio 1 (Frames 001 a 060) */}
+        {currentFrame <= 60 && (
+          <div className="absolute inset-x-4 bottom-12 z-20 max-w-2xl mx-auto backdrop-blur-xl bg-black/75 p-6 rounded-3xl border border-red-500/30">
+            <span className="text-xs font-mono uppercase text-red-400">Estágio 1 (Frames 001–060) • Pino Invisível</span>
+            <h2 className="text-2xl font-bold text-white mt-1">
+              O cliente que precisa do seu serviço hoje não avisa que não te encontrou.
+            </h2>
+            <p className="text-sm text-zinc-300 mt-2">
+              Ele clica em "Rotas" no perfil do seu concorrente enquanto o seu pino permanece sem autoridade algorítmica.
+            </p>
+          </div>
+        )}
+
+        {/* Estágio 2 (Frames 061 a 122): Onda EXIF GPS + 3 Gargalos Ocultos */}
+        {currentFrame >= 61 && currentFrame <= 122 && (
+          <div className="absolute inset-x-4 bottom-10 z-20 max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div className="backdrop-blur-xl bg-black/80 p-5 rounded-2xl border border-cyan-500/40">
+              <div className="text-xs font-mono text-cyan-400 mb-1">GARGALO OCULTO 01</div>
+              <h3 className="font-bold text-lg text-white">1. Inércia Algorítmica</h3>
+              <p className="text-xs text-zinc-300 mt-1">Sem dados georreferenciados EXIF constantes, o Google suspende o envio de novas solicitações de rota.</p>
+            </div>
+            <div className="backdrop-blur-xl bg-black/80 p-5 rounded-2xl border border-cyan-500/40">
+              <div className="text-xs font-mono text-cyan-400 mb-1">GARGALO OCULTO 02</div>
+              <h3 className="font-bold text-lg text-white">2. Desvio de Rotas no Bairro</h3>
+              <p className="text-xs text-zinc-300 mt-1">Concorrentes com categorias primárias e secundárias otimizadas capturam o tráfego de intenção imediata.</p>
+            </div>
+            <div className="backdrop-blur-xl bg-black/80 p-5 rounded-2xl border border-cyan-500/40">
+              <div className="text-xs font-mono text-cyan-400 mb-1">GARGALO OCULTO 03</div>
+              <h3 className="font-bold text-lg text-white">3. WhatsApp Sem Rastreio</h3>
+              <p className="text-xs text-zinc-300 mt-1">Links quebrados ou sem UTMs fazem o cliente desistir da mensagem antes de a recepção responder.</p>
+            </div>
+          </div>
+        )}
+
+        {/* Estágio 3 (Frames 123 a 180): Top #1 Google Maps */}
+        {currentFrame >= 123 && (
+          <div className="absolute inset-x-4 bottom-12 z-20 max-w-2xl mx-auto backdrop-blur-xl bg-black/80 p-6 rounded-3xl border border-emerald-500/40">
+            <span className="text-xs font-mono uppercase text-emerald-400">Estágio 3 (Frames 123–180) • Top #1 Google Maps</span>
+            <h2 className="text-2xl font-bold text-white mt-1">
+              O pino da sua empresa sobe em 3D e converte as rotas em verde-esmeralda.
+            </h2>
+            <p className="text-sm text-zinc-300 mt-2">
+              Com categorias auditadas, fotos georreferenciadas EXIF e WhatsApp rastreado por UTM, o fluxo local converge para dentro do seu negócio.
+            </p>
+          </div>
+        )}
+      </section>
+
+      {/* 3. CALCULADORA INTERATIVA DE AUTO-DIAGNÓSTICO DE PERDAS (#diagnostico) */}
+      <section id="diagnostico" className="py-24 px-4 max-w-7xl mx-auto">
+        <div className="text-center max-w-3xl mx-auto mb-14">
+          <span className="text-xs font-mono uppercase text-emerald-400">Ferramenta de Auto-Diagnóstico Gratuito</span>
+          <h2 className="text-3xl sm:text-5xl font-extrabold mt-2 mb-4">
+            Descubra Quantos Clientes Sua Empresa Pode Estar Perdendo no Google Maps
+          </h2>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+          <div className="lg:col-span-7 bg-white/[0.03] border border-white/10 rounded-3xl p-6 sm:p-10 space-y-6">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label className="block text-xs font-mono uppercase text-zinc-400 mb-2">Nome da Sua Empresa *</label>
+                <input
+                  type="text"
+                  value={companyName}
+                  onChange={(e) => setCompanyName(e.target.value)}
+                  placeholder="Ex: Clínica Odonto Prime"
+                  className="w-full px-4 py-3 rounded-xl bg-black/40 border border-white/15 text-sm text-white"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-mono uppercase text-zinc-400 mb-2">Cidade / Estado</label>
+                <input
+                  type="text"
+                  value={city}
+                  onChange={(e) => setCity(e.target.value)}
+                  className="w-full px-4 py-3 rounded-xl bg-black/40 border border-white/15 text-sm text-white"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-xs font-mono uppercase text-zinc-400 mb-2">Nicho / Profissões Liberais</label>
+              <select
+                value={selectedNicheIndex}
+                onChange={(e) => setSelectedNicheIndex(Number(e.target.value))}
+                className="w-full px-4 py-3.5 rounded-xl bg-zinc-900 border border-white/15 text-sm text-white"
+              >
+                {NICHES.map((n, idx) => (
+                  <option key={n.name} value={idx}>{n.name}</option>
+                ))}
+              </select>
+            </div>
+
+            <div className="p-5 rounded-2xl bg-black/30 border border-white/10">
+              <div className="flex justify-between mb-2">
+                <span className="text-sm font-semibold">Número de Avaliações no Google (Reviews)</span>
+                <span className="font-mono font-bold text-emerald-400">{reviews} avaliações</span>
+              </div>
+              <input
+                type="range"
+                min={0}
+                max={300}
+                value={reviews}
+                onChange={(e) => setReviews(Number(e.target.value))}
+                className="w-full accent-emerald-500"
+              />
+            </div>
+
+            <div className="p-5 rounded-2xl bg-black/30 border border-white/10">
+              <div className="flex justify-between mb-2">
+                <span className="text-sm font-semibold">Ticket Médio do Serviço (R$)</span>
+                <span className="font-mono font-bold text-emerald-400">R$ {ticket}</span>
+              </div>
+              <input
+                type="range"
+                min={50}
+                max={5000}
+                step={25}
+                value={ticket}
+                onChange={(e) => setTicket(Number(e.target.value))}
+                className="w-full accent-emerald-500"
+              />
+            </div>
+          </div>
+
+          <div className="lg:col-span-5 bg-white/[0.03] border border-red-500/30 rounded-3xl p-6 sm:p-10 flex flex-col justify-between">
+            <div>
+              <div className="flex justify-between items-center mb-4">
+                <span className="text-xs font-mono uppercase px-3 py-1 rounded-full bg-red-500/15 text-red-400">Faturamento Desviado / Mês</span>
+                <span className="text-xs font-mono text-emerald-400">Score: {visibilityScore}/100</span>
+              </div>
+              <div className="text-4xl sm:text-5xl font-extrabold text-red-400 mb-2">
+                {lostMonthlyRevenue.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}
+              </div>
+              <p className="text-xs text-zinc-400 mb-6">
+                Perda anual acumulada: <strong className="text-white">{lostAnnualRevenue.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}/ano</strong>
+              </p>
+
+              <div className="grid grid-cols-2 gap-3 mb-6">
+                <div className="p-4 rounded-2xl bg-black/40 border border-white/10">
+                  <div className="text-xs text-zinc-400">Rotas Waze/Maps Perdidas</div>
+                  <div className="text-2xl font-mono font-bold text-white mt-1">{lostRoutes}/mês</div>
+                </div>
+                <div className="p-4 rounded-2xl bg-black/40 border border-white/10">
+                  <div className="text-xs text-zinc-400">Chamadas WhatsApp Perdidas</div>
+                  <div className="text-2xl font-mono font-bold text-white mt-1">{lostLeads}/mês</div>
+                </div>
+              </div>
+
+              <div className="p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 text-xs text-zinc-200 mb-6">
+                Recuperando apenas <strong>{clientsToBreakEven} cliente(s)</strong>, o protocolo de Taxa Única (R$ 700) já se paga integralmente.
+              </div>
+            </div>
+
+            <a
+              href={diagnosticWhatsAppUrl()}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="w-full py-4 px-6 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-black font-bold text-center block transition"
+            >
+              🔥 Diagnosticar Meu Perfil no Google Agora
+            </a>
+          </div>
+        </div>
+      </section>
+
+      {/* 4. CARD EXECUTIVO VERIFICADO (SEM BOTÃO "ALTERAR FOTO") */}
+      <section className="py-16 px-4 max-w-5xl mx-auto">
+        <div className="bg-white/[0.03] border border-emerald-500/30 rounded-3xl p-8 sm:p-12 grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
+          <div className="md:col-span-4 text-center">
+            <div className="w-32 h-32 mx-auto rounded-3xl bg-gradient-to-br from-emerald-500/30 to-zinc-900 border border-emerald-400/40 flex flex-col items-center justify-center relative mb-4">
+              <span className="text-4xl font-extrabold text-white">RC</span>
+              <span className="text-[10px] font-mono text-emerald-400 uppercase mt-1">Verificado</span>
+            </div>
+            <h3 className="font-bold text-xl text-white">Rômulo Chaves da Silva</h3>
+            <p className="text-xs font-mono text-emerald-400 uppercase mt-1">Especialista Local • Máx. 8 Empresas/Mês</p>
+          </div>
+          <div className="md:col-span-8 space-y-4">
+            <span className="text-xs font-mono uppercase px-3 py-1 rounded-full bg-white/5 border border-white/10 text-zinc-300">
+              Atendimento Direto & Sem Intermediários
+            </span>
+            <h2 className="text-2xl sm:text-3xl font-bold text-white">
+              "Eu não terceirizo a inteligência estratégica da sua empresa para robôs ou estagiários."
+            </h2>
+            <p className="text-zinc-300 text-sm sm:text-base">
+              Quem audita o seu perfil, mapeia os concorrentes e cria o plano de blindagem sou eu pessoalmente. Atendemos apenas 8 empresas por mês para evitar conflito de interesses no mesmo bairro.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {/* OFERTA DE ENTRADA R$ 700 & RODAPÉ */}
+      <section id="metodo" className="py-20 px-4 max-w-4xl mx-auto text-center">
+        <div className="bg-white/[0.03] border-2 border-emerald-500/40 rounded-3xl p-8 sm:p-12">
+          <span className="text-xs font-mono uppercase text-emerald-400">Oferta de Entrada — Taxa Única</span>
+          <h3 className="text-3xl sm:text-4xl font-extrabold text-white mt-2">Aceleração Total do Perfil</h3>
+          <p className="text-zinc-400 text-sm mt-2 mb-6">
+            Auditoria de Categorias (R$ 600) + UTM WhatsApp (R$ 500) + Georreferenciamento EXIF (R$ 800) + Relatório A4 6 Páginas (R$ 1.000)
+          </p>
+          <div className="text-xs font-mono text-zinc-400 line-through">Valor Combinado: R$ 2.900,00</div>
+          <div className="text-5xl font-extrabold text-emerald-400 my-2">R$ 700,00</div>
+          <p className="text-xs text-zinc-400 mb-6">Taxa Única • Sem mensalidades obrigatórias.</p>
+          <button
+            onClick={() => setIsBriefingOpen(true)}
+            className="px-8 py-4 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-black font-bold text-base transition"
+          >
+            📋 Preencher Briefing Oficial (10 Campos)
+          </button>
+        </div>
+      </section>
+
+      <footer className="border-t border-white/10 py-10 px-4 text-center text-xs text-zinc-500 flex flex-col sm:flex-row items-center justify-between max-w-7xl mx-auto gap-4">
+        <span>© 2026 ClienteBox. Desenvolvido por Rômulo Chaves da Silva.</span>
+        <button onClick={onOpenAdmin} className="text-emerald-400 hover:underline font-semibold">
+          Acessar Área de Gestão de Clientes →
+        </button>
+      </footer>
+
+      {/* 4. MODAL DE BRIEFING OFICIAL DE 10 CAMPOS */}
+      {isBriefingOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-xl">
+          <div className="bg-zinc-950 border border-emerald-500/30 rounded-3xl max-w-3xl w-full max-h-[90vh] overflow-y-auto p-6 sm:p-10">
+            <div className="flex justify-between items-start pb-4 border-b border-white/10">
+              <div>
+                <span className="text-xs font-mono uppercase text-emerald-400">Ficha Oficial de Otimização</span>
+                <h3 className="text-2xl font-bold text-white">Briefing de 10 Campos — Google Meu Negócio</h3>
+              </div>
+              <button onClick={() => setIsBriefingOpen(false)} className="text-zinc-400 hover:text-white text-xl font-bold">✕</button>
+            </div>
+
+            <form onSubmit={handleBriefingSubmit} className="space-y-4 mt-6 text-left">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <input required placeholder="1. Nome Oficial da Empresa *" value={bf.c1} onChange={(e) => setBf({ ...bf, c1: e.target.value })} className="px-4 py-3 rounded-xl bg-white/5 border border-white/15 text-sm text-white" />
+                <input required placeholder="2. Nome do Responsável e Cargo *" value={bf.c2} onChange={(e) => setBf({ ...bf, c2: e.target.value })} className="px-4 py-3 rounded-xl bg-white/5 border border-white/15 text-sm text-white" />
+                <input required placeholder="3. Telefone / WhatsApp *" value={bf.c3} onChange={(e) => setBf({ ...bf, c3: e.target.value })} className="px-4 py-3 rounded-xl bg-white/5 border border-white/15 text-sm text-white" />
+                <input required placeholder="4. Ramo / Categoria Principal *" value={bf.c4} onChange={(e) => setBf({ ...bf, c4: e.target.value })} className="px-4 py-3 rounded-xl bg-white/5 border border-white/15 text-sm text-white" />
+              </div>
+              <select value={bf.c5} onChange={(e) => setBf({ ...bf, c5: e.target.value })} className="w-full px-4 py-3 rounded-xl bg-zinc-900 border border-white/15 text-sm text-white">
+                <option value="Atendimento Presencial Físico (Na Sede)">5. Atendimento Presencial Físico (Na Sede)</option>
+                <option value="Atendimento em Domicílio / Área de Cobertura">5. Atendimento em Domicílio / Área de Cobertura</option>
+                <option value="Ambos (Sede Física + Domicílio / Cobertura)">5. Ambos (Sede Física + Domicílio / Cobertura)</option>
+              </select>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <input placeholder="6. Endereço Completo com Referência" value={bf.c6} onChange={(e) => setBf({ ...bf, c6: e.target.value })} className="px-4 py-3 rounded-xl bg-white/5 border border-white/15 text-sm text-white" />
+                <input placeholder="7. Horário de Funcionamento Exato" value={bf.c7} onChange={(e) => setBf({ ...bf, c7: e.target.value })} className="px-4 py-3 rounded-xl bg-white/5 border border-white/15 text-sm text-white" />
+              </div>
+              <input placeholder="8. Site Oficial, Instagram ou Cardápio Digital" value={bf.c8} onChange={(e) => setBf({ ...bf, c8: e.target.value })} className="w-full px-4 py-3 rounded-xl bg-white/5 border border-white/15 text-sm text-white" />
+              <textarea required rows={2} placeholder="9. Principais Serviços / Produtos que Mais Deseja Vender *" value={bf.c9} onChange={(e) => setBf({ ...bf, c9: e.target.value })} className="w-full px-4 py-3 rounded-xl bg-white/5 border border-white/15 text-sm text-white" />
+              <textarea rows={2} placeholder="10. Diferenciais da Empresa e Pontos Fortes" value={bf.c10} onChange={(e) => setBf({ ...bf, c10: e.target.value })} className="w-full px-4 py-3 rounded-xl bg-white/5 border border-white/15 text-sm text-white" />
+
+              <button type="submit" className="w-full py-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-black font-bold text-sm transition">
+                Enviar Ficha de Briefing Agora para o WhatsApp
+              </button>
+            </form>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+Passo 4: Como conectar no seu src/App.tsxNo seu arquivo src/App.tsx, você provavelmente tem um estado que alterna entre a página inicial pública e a Área Restrita / Login (ex: view === 'landing' ou !isLoggedIn).   Basta importar o componente no topo do src/App.tsx:TypeScriptimport LandingPage2026 from './LandingPage2026';
+E onde antes renderizava a sua landing page antiga, coloque:TypeScript<LandingPage2026 onOpenAdmin={() => setShowLogin(true)} />
+   Se você quiser que eu deixe o seu src/App.tsx já mesclado linha por linha sem você precisar editar na mão, cole o conteúdo do seu src/App.tsx aqui que eu te devolvo o arquivo completo pronto para colar!
