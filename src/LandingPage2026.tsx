@@ -1,4 +1,4 @@
-import React, { useLayoutEffect, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import {
@@ -111,6 +111,13 @@ export default function LandingPage2026({
   const [lightMode, setLightMode] = useState<boolean>(false);
   const [fontScale, setFontScale] = useState<number>(100);
   const [isSubmittingBriefing, setIsSubmittingBriefing] = useState<boolean>(false);
+
+  useEffect(() => {
+    document.documentElement.style.fontSize = `${fontScale}%`;
+    return () => {
+      document.documentElement.style.fontSize = '100%';
+    };
+  }, [fontScale]);
 
   const isBriefingOpen =
     externalBriefingOpen !== undefined ? externalBriefingOpen : internalBriefingOpen;
@@ -547,12 +554,11 @@ export default function LandingPage2026({
     ? 'bg-white/95 border-[#0b1a2f]/10 text-[#0b1a2f] shadow-[0_18px_46px_rgba(11,26,47,0.06)]'
     : 'bg-[#101c30]/82 border-white/10 text-[#f5f6f9] shadow-[0_24px_56px_-15px_rgba(4,9,20,0.72)]';
 
-  const mutedText = lightMode ? 'text-slate-600' : 'text-slate-400';
-  const secondaryText = lightMode ? 'text-slate-700' : 'text-slate-300';
+  const mutedText = lightMode ? 'text-slate-700' : 'text-slate-300';
+  const secondaryText = lightMode ? 'text-slate-800' : 'text-slate-200';
 
   return (
     <div
-      style={{ fontSize: `${fontScale}%` }}
       className="cb-premium-home min-h-screen transition-colors duration-300 overflow-x-hidden"
       data-theme={lightMode ? 'light' : 'dark'}
     >
@@ -799,19 +805,19 @@ export default function LandingPage2026({
                   }`}
                 />
               </span>
-              <span className="font-mono text-[10px] sm:text-xs uppercase tracking-wider text-zinc-300 font-semibold">
+              <span className="font-mono text-xs sm:text-sm uppercase tracking-wider text-zinc-200 font-semibold">
                 Radar Google Maps
               </span>
               {currentFrame <= 60 ? (
-                <span className="hidden md:inline-block px-2 py-0.5 rounded-md text-[10px] font-mono uppercase bg-red-500/20 text-red-400 border border-red-500/30">
+                <span className="hidden md:inline-block px-2.5 py-0.5 rounded-md text-xs font-mono uppercase bg-red-500/20 text-red-300 border border-red-500/30">
                   Estágio 1 • Invisibilidade Local
                 </span>
               ) : currentFrame <= 122 ? (
-                <span className="hidden md:inline-block px-2 py-0.5 rounded-md text-[10px] font-mono uppercase bg-cyan-500/20 text-cyan-300 border border-cyan-500/30">
+                <span className="hidden md:inline-block px-2.5 py-0.5 rounded-md text-xs font-mono uppercase bg-cyan-500/20 text-cyan-200 border border-cyan-500/30">
                   Estágio 2 • Varredura EXIF GPS
                 </span>
               ) : (
-                <span className="hidden md:inline-block px-2 py-0.5 rounded-md text-[10px] font-mono uppercase bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+                <span className="hidden md:inline-block px-2.5 py-0.5 rounded-md text-xs font-mono uppercase bg-emerald-500/20 text-emerald-200 border border-emerald-500/30">
                   Estágio 3 • Top #1 Google Maps
                 </span>
               )}
@@ -819,14 +825,14 @@ export default function LandingPage2026({
 
             <div className="backdrop-blur-xl bg-[#101218]/75 px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl border border-white/10 flex items-center gap-2.5 transition-all duration-300">
               <div className="flex flex-col text-right">
-                <span className="hidden sm:inline text-[10px] font-mono uppercase tracking-wider text-zinc-400">
+                <span className="hidden sm:inline text-xs font-mono uppercase tracking-wider text-zinc-300">
                   {currentFrame <= 60
                     ? 'Evasão em Tempo Real no Bairro'
                     : currentFrame <= 122
                     ? 'Calibragem Geográfica'
                     : 'Tráfego Local Recuperado'}
                 </span>
-                <span className="text-[11px] sm:text-xs font-semibold text-zinc-200">
+                <span className="text-xs sm:text-sm font-semibold text-zinc-100">
                   {currentFrame <= 60
                     ? 'Rotas indo p/ concorrentes:'
                     : currentFrame <= 122
@@ -857,15 +863,15 @@ export default function LandingPage2026({
             <div className="absolute inset-x-3 sm:inset-x-6 bottom-3 sm:bottom-5 z-20 max-w-4xl mx-auto pointer-events-none">
               <div className="backdrop-blur-xl bg-[#101218]/80 px-4 py-3.5 sm:px-6 sm:py-4 rounded-2xl border border-red-500/30 shadow-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div className="space-y-1">
-                  <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-red-500/15 text-red-400 font-mono text-[10px] sm:text-xs uppercase">
-                    <AlertTriangle className="w-3 h-3" />
+                  <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-red-500/15 text-red-300 font-mono text-xs sm:text-sm uppercase">
+                    <AlertTriangle className="w-3.5 h-3.5" />
                     <span>Estágio 01 • Diagnóstico de Evasão Local</span>
                   </div>
                   <h2 className="font-bold text-base sm:text-xl text-white leading-snug">
                     O cliente não avisa que não te encontrou. Ele clica em &ldquo;Rotas&rdquo; no
                     concorrente.
                   </h2>
-                  <p className="text-xs sm:text-sm text-zinc-300 leading-relaxed max-w-2xl">
+                  <p className="text-sm sm:text-base text-zinc-200 leading-relaxed max-w-2xl">
                     As partículas vermelhas acima representam buscas reais no seu bairro sendo
                     desviadas para concorrentes enquanto o seu negócio permanece sem autoridade
                     algorítmica.
@@ -879,8 +885,8 @@ export default function LandingPage2026({
           {currentFrame >= 61 && currentFrame <= 122 && (
             <div className="absolute inset-x-3 sm:inset-x-6 bottom-3 sm:bottom-5 z-20 max-w-6xl mx-auto pointer-events-none">
               <div className="text-center mb-2">
-                <span className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-cyan-500/20 border border-cyan-400/40 text-cyan-300 font-mono text-[10px] sm:text-xs uppercase shadow-lg">
-                  <Radio className="w-3 h-3 animate-spin" />
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-cyan-500/20 border border-cyan-400/40 text-cyan-200 font-mono text-xs sm:text-sm uppercase shadow-lg">
+                  <Radio className="w-3.5 h-3.5 animate-spin" />
                   <span>
                     Estágio 02 • Disparo de Onda EXIF GPS & Diagnóstico dos 3 Gargalos Ocultos
                   </span>
@@ -889,45 +895,45 @@ export default function LandingPage2026({
               <div className="grid grid-cols-1 md:grid-cols-3 gap-2 sm:gap-3">
                 <div className="backdrop-blur-xl bg-[#101218]/80 px-3.5 py-2.5 sm:p-4 rounded-xl border border-cyan-500/30">
                   <div className="flex items-center justify-between mb-1">
-                    <span className="font-mono text-[10px] sm:text-xs font-bold text-cyan-400">
+                    <span className="font-mono text-xs sm:text-sm font-bold text-cyan-300">
                       GARGALO 01
                     </span>
-                    <Cpu className="w-3.5 h-3.5 text-cyan-400" />
+                    <Cpu className="w-4 h-4 text-cyan-300" />
                   </div>
-                  <h3 className="font-bold text-xs sm:text-base text-white mb-0.5">
+                  <h3 className="font-bold text-sm sm:text-base text-white mb-0.5">
                     1. Inércia Algorítmica
                   </h3>
-                  <p className="text-[11px] sm:text-xs text-zinc-300 leading-snug">
+                  <p className="text-xs sm:text-sm text-zinc-200 leading-snug">
                     Sem metadados georreferenciados EXIF constantes, o Google reduz a entrega de
                     rotas para a sua ficha.
                   </p>
                 </div>
                 <div className="backdrop-blur-xl bg-[#101218]/80 px-3.5 py-2.5 sm:p-4 rounded-xl border border-cyan-500/30">
                   <div className="flex items-center justify-between mb-1">
-                    <span className="font-mono text-[10px] sm:text-xs font-bold text-cyan-400">
+                    <span className="font-mono text-xs sm:text-sm font-bold text-cyan-300">
                       GARGALO 02
                     </span>
-                    <NavigationOff className="w-3.5 h-3.5 text-cyan-400" />
+                    <NavigationOff className="w-4 h-4 text-cyan-300" />
                   </div>
-                  <h3 className="font-bold text-xs sm:text-base text-white mb-0.5">
+                  <h3 className="font-bold text-sm sm:text-base text-white mb-0.5">
                     2. Desvio de Rotas no Bairro
                   </h3>
-                  <p className="text-[11px] sm:text-xs text-zinc-300 leading-snug">
+                  <p className="text-xs sm:text-sm text-zinc-200 leading-snug">
                     Concorrentes com categorias primárias e secundárias calibradas capturam os
                     clientes do seu raio.
                   </p>
                 </div>
                 <div className="backdrop-blur-xl bg-[#101218]/80 px-3.5 py-2.5 sm:p-4 rounded-xl border border-cyan-500/30">
                   <div className="flex items-center justify-between mb-1">
-                    <span className="font-mono text-[10px] sm:text-xs font-bold text-cyan-400">
+                    <span className="font-mono text-xs sm:text-sm font-bold text-cyan-300">
                       GARGALO 03
                     </span>
-                    <MessageSquareWarning className="w-3.5 h-3.5 text-cyan-400" />
+                    <MessageSquareWarning className="w-4 h-4 text-cyan-300" />
                   </div>
-                  <h3 className="font-bold text-xs sm:text-base text-white mb-0.5">
+                  <h3 className="font-bold text-sm sm:text-base text-white mb-0.5">
                     3. WhatsApp Sem Rastreio
                   </h3>
-                  <p className="text-[11px] sm:text-xs text-zinc-300 leading-snug">
+                  <p className="text-xs sm:text-sm text-zinc-200 leading-snug">
                     Links sem parametrização UTM impedem rastrear exatamente quantos clientes vieram
                     do Google Maps.
                   </p>
@@ -941,16 +947,16 @@ export default function LandingPage2026({
             <div className="absolute inset-x-3 sm:inset-x-6 bottom-3 sm:bottom-5 z-20 max-w-4xl mx-auto pointer-events-none">
               <div className="backdrop-blur-xl bg-[#101218]/80 px-4 py-3.5 sm:px-6 sm:py-4 rounded-2xl border border-emerald-500/40 shadow-[0_0_40px_rgba(16,185,129,0.2)] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div className="space-y-1">
-                  <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-mono text-[10px] sm:text-xs uppercase">
-                    <Crown className="w-3 h-3" />
+                  <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-200 font-mono text-xs sm:text-sm uppercase">
+                    <Crown className="w-3.5 h-3.5" />
                     <span>Estágio 03 • Dominância Territorial Top #1</span>
                   </div>
                   <h2 className="font-bold text-base sm:text-xl text-white leading-snug">
                     Protocolo ClienteBox Ativado: Todas as rotas convergem para você.
                   </h2>
-                  <p className="text-xs sm:text-sm text-zinc-300 leading-relaxed max-w-xl">
+                  <p className="text-sm sm:text-base text-zinc-200 leading-relaxed max-w-xl">
                     Sua empresa/serviço se eleva ao{' '}
-                    <strong className="text-emerald-400">Top #1 do Google Maps</strong>, convertendo
+                    <strong className="text-emerald-300">Top #1 do Google Maps</strong>, convertendo
                     as buscas do bairro em rotas Waze/Maps e chamadas no WhatsApp.
                   </p>
                 </div>
@@ -1131,7 +1137,7 @@ export default function LandingPage2026({
                     onChange={(e) => setReviews(Number(e.target.value))}
                     className="w-full accent-emerald-500 cursor-pointer h-2 rounded-lg"
                   />
-                  <div className={`flex justify-between text-[11px] font-mono ${mutedText} mt-2`}>
+                  <div className={`flex justify-between text-xs sm:text-sm font-mono ${mutedText} mt-2`}>
                     <span>0 (Invisível)</span>
                     <span>75 (Média Local)</span>
                     <span>150+</span>
@@ -1149,7 +1155,7 @@ export default function LandingPage2026({
                   <div className="flex items-center justify-between gap-2 mb-3">
                     <label
                       htmlFor="calc-ticket"
-                      className="text-sm font-semibold flex items-center gap-2"
+                      className="text-sm sm:text-base font-semibold flex items-center gap-2"
                     >
                       <Banknote className="w-4 h-4 text-emerald-400 shrink-0" />
                       <span>Ticket Médio por Cliente / Serviço (R$)</span>
@@ -1172,7 +1178,7 @@ export default function LandingPage2026({
                     onChange={(e) => setTicket(Number(e.target.value))}
                     className="w-full accent-emerald-500 cursor-pointer h-2 rounded-lg"
                   />
-                  <div className={`flex justify-between text-[11px] font-mono ${mutedText} mt-2`}>
+                  <div className={`flex justify-between text-xs sm:text-sm font-mono ${mutedText} mt-2`}>
                     <span>R$ 50</span>
                     <span>R$ 1.000</span>
                     <span>R$ 2.500</span>
@@ -1364,31 +1370,31 @@ export default function LandingPage2026({
               <div className="h-56 flex items-end justify-between gap-2 sm:gap-3 pt-8 pb-2 px-2 border-b border-white/10">
                 <div className="flex-1 flex flex-col items-center gap-2">
                   <div className="w-full bg-zinc-700/60 rounded-t-lg h-16" />
-                  <span className="text-[10px] font-mono text-zinc-500">Sem 1</span>
+                  <span className="text-xs font-mono text-zinc-300">Sem 1</span>
                 </div>
                 <div className="flex-1 flex flex-col items-center gap-2">
                   <div className="w-full bg-zinc-700/60 rounded-t-lg h-12" />
-                  <span className="text-[10px] font-mono text-zinc-500">Sem 2</span>
+                  <span className="text-xs font-mono text-zinc-300">Sem 2</span>
                 </div>
                 <div className="flex-1 flex flex-col items-center gap-2">
                   <div className="w-full bg-amber-500/60 rounded-t-lg h-24 relative">
-                    <span className="absolute -top-6 left-1/2 -translate-x-1/2 text-[9px] font-mono text-amber-400 whitespace-nowrap">
+                    <span className="absolute -top-6 left-1/2 -translate-x-1/2 text-xs font-mono text-amber-300 whitespace-nowrap">
                       Intervenção
                     </span>
                   </div>
-                  <span className="text-[10px] font-mono text-amber-400">Setup</span>
+                  <span className="text-xs font-mono text-amber-300">Setup</span>
                 </div>
                 <div className="flex-1 flex flex-col items-center gap-2">
                   <div className="w-full bg-emerald-500/70 rounded-t-lg h-32" />
-                  <span className="text-[10px] font-mono text-emerald-400">Sem 3</span>
+                  <span className="text-xs font-mono text-emerald-300">Sem 3</span>
                 </div>
                 <div className="flex-1 flex flex-col items-center gap-2">
                   <div className="w-full bg-emerald-500/85 rounded-t-lg h-40" />
-                  <span className="text-[10px] font-mono text-emerald-400">Sem 4</span>
+                  <span className="text-xs font-mono text-emerald-300">Sem 4</span>
                 </div>
                 <div className="flex-1 flex flex-col items-center gap-2">
                   <div className="w-full bg-gradient-to-t from-emerald-600 to-emerald-400 rounded-t-lg h-44 shadow-[0_0_25px_rgba(16,185,129,0.5)]" />
-                  <span className="text-[10px] font-mono font-bold text-emerald-400">Top #1</span>
+                  <span className="text-xs font-mono font-bold text-emerald-300">Top #1</span>
                 </div>
               </div>
 

@@ -280,8 +280,8 @@ export default function SaraPage({ onGoHome }: SaraPageProps) {
                 >
                   <p>{msg.text}</p>
                   <span
-                    className={`mt-1 block text-right text-[10px] ${
-                      msg.sender === 'lead' ? 'text-emerald-100/80' : 'text-slate-400'
+                    className={`mt-1 block text-right text-xs ${
+                      msg.sender === 'lead' ? 'text-emerald-50/90' : 'text-slate-300'
                     }`}
                   >
                     {msg.time}
